@@ -7,7 +7,7 @@ VIEWS.hero=function(){const first=A&&A.first,sel=S.hero||R3.ROSTER[0].id;
   <div class="roster">${R3.ROSTER.slice().sort((a,b)=>a.lv-b.lv).map(r=>{const u=r.lv<=lvl();return `<button class="rc ${u?'':'lk'}" data-h="${r.id}" aria-label="${esc(r.n)}${u?'':', opens at level '+r.lv}">${portrait(r.id)}<b>${esc(r.n)}</b>${u?'':`<small>Level ${r.lv}</small>`}</button>`}).join('')}</div>
   <p class="mu">These are illustrated interpretations, not photographs.</p>`;
   const show=id=>{const r=R3.byId[id],u=r.lv<=lvl();if(ST){ST.setHero(id);$('#st').classList.toggle('shut',!u)}
-    $('#pl').innerHTML=`<h2>${esc(r.n)}</h2><small>${esc(r.y)}</small><p>${esc(r.bio)}</p>${u?`<button class="btn ${id===S.hero?'ghost on':'acc'}" id="ch">${id===S.hero?'Your guide':'Choose '+esc(r.n.split(' ').at(-1))}</button>`:`<p class="lkd">${ic('lock')}Opens at level ${r.lv}</p>`}`;
+    $('#pl').innerHTML=`<h2>${esc(r.n)}</h2><small>${esc(r.y)}</small><p>${esc(r.bio)}</p><p class="sig"><b>Signature move: ${esc(TECH[id][0])}</b><br>${esc(TECH[id][3])}.</p>${u?`<button class="btn ${id===S.hero?'ghost on':'acc'}" id="ch">${id===S.hero?'Your guide':'Choose '+esc(r.n.split(' ').at(-1))}</button>`:`<p class="lkd">${ic('lock')}Opens at level ${r.lv}</p>`}`;
     $$('.rc').forEach(b=>b.classList.toggle('sel',b.dataset.h===id));const ch=$('#ch');if(ch)ch.onclick=()=>{S.hero=id;save();SND.up();if(first)go('home');else{render();toast(r.n+' is now your guide.','me')}}};
   mount($('#st'),{mode:'hero',side:'side',hero:sel,bg:'assess'});show(sel);$$('.rc').forEach(b=>b.onclick=()=>{SND.tap();show(b.dataset.h);if(ST)ST.wave();const r=$('#st').getBoundingClientRect();if(r.top<0)$('#st').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})})};
 

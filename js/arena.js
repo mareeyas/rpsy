@@ -30,23 +30,8 @@ const AIR={ /* what floats in the air: [how many, look, color, speed x, speed y]
  res:[9,'mist','214,226,220',.25,0],ethr:[11,'mist','232,238,236',.35,-.05],abn:[7,'mist','150,176,164',.12,0],
  dev:[16,'leaf','150,170,80',.9,.7],pers:[24,'dust','255,250,225',.12,-.08],assess:[26,'dust','255,232,190',.1,.12],
  cth:[20,'ember','255,190,110',.15,-.5],final:[22,'ember','255,214,150',.5,-.35],room:[26,'dust','255,250,235',.1,.1]};
-const TUNE={res:[55,340],dev:[82,700],pers:[73,900],abn:[46,260],assess:[62,420],cth:[65,480],ethr:[58,600],final:[41,380],room:[69,300]}; /* drone pitch, wind filter */
-const VOICE={wraith:[150,95],spider:[210,120],ghoul:[95,55],horror:[70,38],colossus:[48,28]};
-let el=null,box=null,o={},cv=null,raf=0,amb=null,beat=0,tm=new Set(),said='',low=false;
+let el=null,box=null,o={},cv=null,raf=0,beat=0,tm=new Set(),said='',low=false;
 const calm=()=>RM(),later=(f,ms)=>{const t=setTimeout(()=>{tm.delete(t);if(el)f()},ms);tm.add(t);return t};
-/* ---- sound, all made on the spot ---- */
-let buf=null;
-const ctx=()=>{if(!S.set.snd)return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}catch(e){return null}};
-const noise=()=>{if(!buf){buf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=AC.createBufferSource();s.buffer=buf;s.loop=true;return s};
-const env=(g,v,d,t)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d)};
-function hiss(d,f0,f1,v,type='bandpass',at=0){if(!ctx())return;const t=AC.currentTime+at,s=noise(),f=AC.createBiquadFilter(),g=AC.createGain();f.type=type;f.Q.value=1.1;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);env(g,v,d,t);s.connect(f).connect(g).connect(AC.destination);s.start(t);s.stop(t+d+.05)}
-function thump(f0,f1,d,v,at=0,type='sine'){if(!ctx())return;const t=AC.currentTime+at,s=AC.createOscillator(),g=AC.createGain();s.type=type;s.frequency.setValueAtTime(f0,t);s.frequency.exponentialRampToValueAtTime(f1,t+d);env(g,v,d,t);s.connect(g).connect(AC.destination);s.start(t);s.stop(t+d+.05)}
-function growl(kind,v=.09){if(!ctx())return;const[a,b]=VOICE[kind]||VOICE.ghoul,t=AC.currentTime,d=.95,s=AC.createOscillator(),s2=AC.createOscillator(),l=AC.createOscillator(),lg=AC.createGain(),f=AC.createBiquadFilter(),g=AC.createGain();
-  s.type=s2.type='sawtooth';s.frequency.setValueAtTime(a,t);s.frequency.exponentialRampToValueAtTime(b,t+d);s2.frequency.setValueAtTime(a*1.51,t);s2.frequency.exponentialRampToValueAtTime(b*1.4,t+d);l.frequency.value=23;lg.gain.value=a*.35;l.connect(lg);lg.connect(s.frequency);f.type='lowpass';f.frequency.setValueAtTime(260,t);f.frequency.linearRampToValueAtTime(1100,t+.25);f.frequency.linearRampToValueAtTime(180,t+d);env(g,v,d,t);s.connect(f);s2.connect(f);f.connect(g).connect(AC.destination);[s,s2,l].forEach(x=>{x.start(t);x.stop(t+d+.05)});hiss(d,500,160,v*.7)}
-function hum(place){hush();if(!ctx())return;const[p,w]=TUNE[place]||TUNE.room,t=AC.currentTime,g=AC.createGain(),n=noise(),f=AC.createBiquadFilter(),ng=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain(),d1=AC.createOscillator(),d2=AC.createOscillator(),dg=AC.createGain();
-  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(1,t+2.5);f.type='lowpass';f.frequency.value=w;ng.gain.value=.022;l.frequency.value=.11;lg.gain.value=w*.45;l.connect(lg);lg.connect(f.frequency);n.connect(f).connect(ng).connect(g);
-  d1.frequency.value=p;d2.frequency.value=p*1.503;dg.gain.value=.03;d1.connect(dg);d2.connect(dg);dg.connect(g);g.connect(AC.destination);const all=[n,l,d1,d2];all.forEach(x=>x.start());amb={g,all}}
-function hush(){if(!amb)return;const{g,all}=amb;amb=null;try{const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(.0001,t+.5);all.forEach(x=>x.stop(t+.6))}catch(e){}}
 /* ---- air ---- */
 function air(place){cancelAnimationFrame(raf);if(cv)cv.remove();cv=null;if(calm())return;const[n,look,col,vx,vy]=AIR[place]||AIR.room;cv=document.createElement('canvas');cv.className='air';cv.setAttribute('aria-hidden','true');el.append(cv);
   const g=cv.getContext('2d');let W=0,H=0,last=0;const size=()=>{W=cv.width=cv.clientWidth;H=cv.height=cv.clientHeight};size();
@@ -68,26 +53,41 @@ function bubble(at,text,ms=2600){if(!el||!at)return;el.querySelectorAll('.spk2')
   const E=el.getBoundingClientRect(),f=at.getBoundingClientRect(),w=b.offsetWidth,mid=f.left-E.left+f.width/2,wide=E.width>=900,x=Math.max(8,Math.min(E.width-w-8,wide?(at.classList.contains('left')?mid+f.width*.17:mid-f.width*.2-w):mid-w/2));if(wide)b.classList.add('side');b.style.left=x+'px';const im=at.querySelector('img.on'),ih=im&&im.naturalWidth?Math.min(f.height,f.width*im.naturalHeight/im.naturalWidth):f.height;b.style.top=wide?'76px':Math.max(at.classList.contains('beast')?106:52,f.bottom-E.top-ih-b.offsetHeight-2)+'px';later(()=>b.remove(),ms)}
 function call(text,sub){if(!el)return;el.querySelectorAll('.call').forEach(x=>x.remove());const c=document.createElement('div');c.className='call'+(sub?'':' sm');c.innerHTML=`<b>${esc(text)}</b>${sub?`<span>${esc(sub)}</span>`:''}`;el.append(c);later(()=>c.remove(),sub?2300:1000)}
 const lore=()=>LORE[o.name]||LORE['Doubt Ghoul'];
+/* a damage number leaves the body and settles */
+function num(at,n,big){if(!el||!at)return;const E=el.getBoundingClientRect(),r=at.getBoundingClientRect(),b=document.createElement('b');b.className='dmg'+(big?' big':'');b.textContent=n;b.style.left=Math.max(30,Math.min(E.width-50,r.left-E.left+r.width*(.36+Math.random()*.2)))+'px';b.style.top=r.top-E.top+r.height*(.3+Math.random()*.12)+'px';el.append(b);later(()=>b.remove(),1000)}
+/* the timed strike: a ring closes on the target; press as it meets the inner circle */
+let aimEnd=null,hints=2;
+function aim(at,ms,hit){if(!el||!at||calm())return;stopAim();const E=el.getBoundingClientRect(),r=at.getBoundingClientRect(),d=document.createElement('div'),host=box||el;d.className='aim';d.innerHTML='<i></i><i></i>'+(hints>0?'<span>Tap when the rings meet</span>':'');d.style.left=r.left-E.left+r.width*.5+'px';d.style.top=r.top-E.top+r.height*.52+'px';d.style.setProperty('--ms',ms+'ms');el.append(d);
+  const t0=performance.now();const end=()=>{host.removeEventListener('pointerdown',tap,true);document.removeEventListener('keydown',key,true);clearTimeout(t);later(()=>d.remove(),260);aimEnd=null};
+  const press=e=>{const p=(performance.now()-t0)/ms,ok=Math.abs(p-AIMAT)<.17;d.classList.add(ok?'hit':'miss');if(ok){hints--;buzz(15);hit()}e.preventDefault();e.stopPropagation();end()};
+  const tap=e=>{if(e.target.closest&&e.target.closest('.ib,.says,.bst'))return;press(e);const no=c=>{c.preventDefault();c.stopPropagation()};host.addEventListener('click',no,{capture:true,once:true});setTimeout(()=>host.removeEventListener('click',no,true),350)},key=e=>{if(e.key===' ')press(e)};
+  const t=setTimeout(()=>{d.classList.add('miss');end()},ms);host.addEventListener('pointerdown',tap,true);document.addEventListener('keydown',key,true);aimEnd=()=>{end();d.remove()}}
+const AIMAT=.76;
+function stopAim(){if(aimEnd)aimEnd()}
 return{
  lore:n=>LORE[n],
  /* st: the stage element, x: {place,kind,name} for a monster, {place} for friends */
  enter(st,x){this.leave();el=st;box=st.closest('.fit');o=x;said='';if(box&&!box.querySelector('.vig')){const v=document.createElement('div');v.className='vig';v.setAttribute('aria-hidden','true');box.append(v)}
-   air(x.place);hum(x.place);el.classList.toggle('flicker',x.place==='abn');cam(0,1.14,0);later(()=>cam(0,1.04,2200),40);if(x.name)this.arrive(x)},
- arrive(x){Object.assign(o,x);el.classList.remove('rage');later(()=>growl(o.kind),650);call(o.name,lore()[0]);later(()=>bubble(ST&&ST.foeEl(),lore()[1],3000),2500)},
- leave(){hush();clearInterval(beat);beat=0;cancelAnimationFrame(raf);tm.forEach(clearTimeout);tm.clear();if(cv)cv.remove();cv=null;if(box)box.classList.remove('danger');low=false;el=box=null;o={}},
+   air(x.place);SFX.bedOn(x.place);el.classList.toggle('flicker',x.place==='abn');cam(0,1.14,0);later(()=>cam(0,1.04,2200),40);if(x.name)this.arrive(x)},
+ arrive(x){Object.assign(o,x);el.classList.remove('rage');later(()=>SFX.throat(o.kind,.2),650);call(o.name,lore()[0]);later(()=>bubble(ST&&ST.foeEl(),lore()[1],3000),2500)},
+ leave(){SFX.bedOff();stopAim();clearInterval(beat);beat=0;cancelAnimationFrame(raf);tm.forEach(clearTimeout);tm.clear();if(cv)cv.remove();cv=null;if(box)box.classList.remove('danger');low=false;el=box=null;o={}},
  /* the monster creeps closer while you think */
  think(on){const f=ST&&ST.foeEl&&ST.foeEl();if(f)f.classList.toggle('near',!!on)},
- swing(){cam(-2,1.1,300);hiss(.2,500,2600,.09)},
- /* you land a blow; big = three or more in a row */
- land(big,left,label){if(!el)return;cam(-3,big?1.18:1.12,160);later(()=>cam(0,1.04,900),320);hold(big?110:60);jolt(big?11:6);thump(big?150:190,38,big?.42:.26,big?.34:.22);hiss(.16,2400,500,big?.16:.1);if(label)call(label);buzz(big?[20,30,40]:20);
-   if(o.name){later(()=>growl(o.kind,.05),120);if(left!==undefined&&left>0&&left<=.5&&said!=='low'){said='low';el.classList.add('rage');later(()=>bubble(ST&&ST.foeEl(),lore()[2]),500)}}},
+ swing(){cam(-2,1.12,420)},aim,stopAim,num,
+ /* you land a blow; big = critical, three in a row or a signature move */
+ land(big,left,label){if(!el)return;cam(-3,big?1.2:1.12,140);later(()=>cam(0,1.04,900),340);hold(big?130:70);jolt(big?13:6);if(label)call(label);buzz(big?[20,30,40]:20);
+   if(o.name){later(()=>SFX.throat(o.kind,.1),160);if(left!==undefined&&left>0&&left<=.5&&said!=='low'){said='low';el.classList.add('rage');later(()=>bubble(ST&&ST.foeEl(),lore()[2]),700)}}},
  /* you are hit */
- hurt(big,quiet){if(!el)return;cam(3,1.12,140);later(()=>cam(0,1.04,900),320);hold(70);jolt(big?13:8);edge('hit');hiss(.3,3200,300,.16,'highpass');thump(110,34,.4,.32);if(o.name){growl(o.kind,.08);if(!quiet)later(()=>bubble(ST&&ST.foeEl(),lore()[3]),350)}},
+ hurt(big,quiet){if(!el)return;cam(3,1.12,140);later(()=>cam(0,1.04,900),320);hold(80);jolt(big?13:8);edge('hit');if(o.name&&!quiet)later(()=>bubble(ST&&ST.foeEl(),lore()[3]),350)},
  /* one heart, or little health, left */
- danger(on){on=!!on;if(!box||on===low)return;low=on;box.classList.toggle('danger',!!on);clearInterval(beat);beat=0;if(on){const b=()=>{if(document.hidden)return;thump(58,40,.16,.16);thump(52,36,.18,.12,.24)};b();beat=setInterval(b,1100)}},
- fall(){if(!el)return;hold(160);jolt(14);cam(-2,1.2,1200);later(()=>cam(0,1.04,1200),1300);growl(o.kind,.13);thump(90,24,1.1,.36,.35);hiss(1.1,900,90,.16,'lowpass',.3)},
- block(){if(!el)return;thump(520,260,.18,.12,0,'triangle');hiss(.1,4000,1500,.08);call('Blocked')},
- bubble,call,cheerUp(){hiss(.5,700,1500,.05);hiss(.7,900,1300,.05,'bandpass',.1)},tick(last){thump(last?700:440,last?700:440,.12,.08,0,'triangle')},lock(){thump(300,300,.05,.05,0,'square')}}
+ danger(on){on=!!on;if(!box||on===low)return;low=on;box.classList.toggle('danger',!!on);clearInterval(beat);beat=0;if(on){const b=()=>{if(!document.hidden)SFX.heart()};b();beat=setInterval(b,1100)}},
+ fall(){if(!el)return;hold(170);jolt(15);cam(-2,1.22,1200);later(()=>cam(0,1.04,1200),1300);SFX.throat(o.kind,.24);SFX.fall()},
+ block(){if(!el)return;SFX.guard();call('Blocked')},
+ /* names the signature move across the stage while it gathers */
+ title(name,idea,right){if(!el)return;el.querySelectorAll('.call,.spk2,.tek').forEach(x=>x.remove());const c=document.createElement('div');c.className='tek'+(right?' r':'');c.innerHTML=`<b>${esc(name)}</b><span>${esc(idea)}</span>`;el.append(c);SFX.surge();cam(4,1.22,900);later(()=>c.remove(),1750)},
+ /* the energy gauge; full means the signature move is ready */
+ gauge(n,max,name,go){if(!el)return;let b=el.querySelector('.bst');if(!b){b=document.createElement('button');b.className='bst';b.innerHTML=`<i>${ic('burst')}</i><span></span>`;el.append(b)}b.onclick=go;const was=b.classList.contains('full'),full=n>=max;b.style.setProperty('--e',Math.min(1,n/max));b.classList.toggle('full',full);b.disabled=!full;b.querySelector('span').textContent=full?'Unleash':'';b.setAttribute('aria-label',full?`Unleash ${name}`:`${name}: energy ${n} of ${max}`);if(full&&!was)SFX.ready()},
+ bubble,call,cheerUp(){SFX.rise()},tick(last){SFX.wood(last)},lock(){SFX.tap()}}
 })();
 /* leaving the app or switching tabs silences the place */
 document.addEventListener('visibilitychange',()=>{try{if(AC){document.hidden?AC.suspend():AC.resume()}}catch(e){}});

@@ -23,14 +23,15 @@ function start(type,L,n,o){o=o||{};let items=o.items;
   if(!items){const prior=new Set(S.err.map(e=>e.s+'.'+e.i));items=[];L.forEach(s=>s.q.forEach((q,i)=>items.push({s:s.id,i,w:prior.has(s.id+'.'+i),u:S.fa[s.id+'.'+i]===undefined?0:1})));items=shuf(items);if(type==='drill')items.sort((a,b)=>(b.w|0)-(a.w|0));if(type==='story')items.sort((a,b)=>a.u-b.u);items=items.slice(0,n)}
   items=items.map(x=>({s:x.s,i:x.i,p:shuf([0,1,2,3])}));const M=MODES[type];
   const story=o.story||null,hp=story?story.need:type==='mock'?0:type==='speed'?2:3;
-  S.sess={type,items,k:0,ans:[],lesson:o.lesson||null,lives:M.lives,max:M.lives,combo:0,best:0,gxp:0,pu:2,shield:0,hits:0,hp,wave:1,kills:0,story,won:0,foe:'',fk:'',end:M.time?Date.now()+M.time*1000:type=='mock'?Date.now()+items.length*60000:0,done:false};
+  S.sess={type,items,k:0,ans:[],lesson:o.lesson||null,lives:M.lives,max:M.lives,combo:0,en:0,best:0,gxp:0,pu:2,shield:0,hits:0,hp,wave:1,kills:0,story,won:0,foe:'',fk:'',end:M.time?Date.now()+M.time*1000:type=='mock'?Date.now()+items.length*60000:0,done:false};
   if(M.inst)pickFoe(S.sess,o.foe&&o.foe.kind,o.foe&&o.foe.name);
   save();go('quiz')}
-function defeatFoe(z){z.kills=(z.kills||0)+1;if(!ST)toast(z.foe+' is defeated.','skull');SND.win();confetti(80);
+function defeatFoe(z,more){z.kills=(z.kills||0)+1;if(!ST)toast(z.foe+' is defeated.','skull');if(!ST){SND.win();confetti(80)}
   if(z.story){z.won=1;return}
-  setTimeout(()=>{if(S.sess!==z||V!=='quiz')return;pickFoe(z);z.wave=(z.wave||1)+1;if(ST){ST.setEnemy(z.fk);ST.enemyShow();Arena.arrive({kind:z.fk,name:z.foe})}hud();save()},ST?(z.type==='speed'?1100:1900):200)}
+  setTimeout(()=>{if(S.sess!==z||V!=='quiz')return;pickFoe(z);z.wave=(z.wave||1)+1;if(ST){ST.setEnemy(z.fk);ST.enemyShow();Arena.arrive({kind:z.fk,name:z.foe})}hud();save()},ST?(z.type==='speed'?1100:2300)+(more||0):200)}
 VIEWS.quiz=function(){const z=S.sess;if(!z)return go('home');const M=MODES[z.type];
   /* left while the explanation was open: that question is already counted, so move on */
+  if(z.won&&z.story)return finish();
   if(z.ans[z.k]!==undefined){if(z.won&&z.story||M.lives&&z.lives<=0)return finish();z.k++}
   $('#app').innerHTML=`<div class="fit ${M.inst?'arena':''}"><div class="qtop"><button class="ib" id="qx" aria-label="Leave this run">${ic('close')}</button><div class="seg3" id="qp"></div><div class="hud"><span id="hl"></span><span class="cmb" id="cb"></span></div></div>
   ${M.inst?`<div class="stage bat" id="st"><div class="foe" id="foe"><b id="fn"></b><span class="hp seg" style="--n:${z.hp||1}"><i id="hpi"></i></span></div></div>`:''}
@@ -42,36 +43,47 @@ VIEWS.quiz=function(){const z=S.sess;if(!z)return go('home');const M=MODES[z.typ
 function hud(){const z=S.sess;$('#qp').innerHTML=z.type=='speed'?'<b id="tm" class="tm"></b>':z.items.map((it,k)=>`<i class="${k<z.k?(z.ans[k]===0?'ok':z.type=='mock'?'dn':'no'):k==z.k?'cur':''}"></i>`).join('');
   $('#hl').setAttribute('aria-label',z.max?z.lives+' hearts left':'');$('#hl').innerHTML=z.max?Array.from({length:z.max},(_,i)=>`<span class="ht ${i<z.lives?'':'gone'}">${ic('heart')}</span>`).join('')+(z.shield?'<span class="ht sh">'+ic('shield')+'</span>':''):'';
   const c=$('#cb');c.textContent=z.combo>=2?z.combo+' in a row':'';c.classList.toggle('on',z.combo>=2);
+  if(ST&&ST.burst&&MODES[z.type].inst&&z.type!=='speed')Arena.gauge(z.en||0,FULL,TECH[ST.heroId()][0],unleash);
   Arena.danger(z.max>1&&z.lives===1&&!z.won);const hp=$('#hpi');if(hp)hp.style.width=z.hp?Math.max(0,100-100*z.hits/z.hp)+'%':'0%';const fn=$('#fn');if(fn)fn.textContent=z.foe+(z.story?'':(z.wave>1?', wave '+z.wave:''))}
+/* energy: one for a correct answer, one more for a well timed strike. A full gauge gives one free signature move */
+const FULL=5;
+function unleash(){const z=S.sess;if(!z||!ST||V!=='quiz'||(z.en||0)<FULL||z.ans[z.k]!==undefined||z.won||z.hits>=z.hp||$('#pop'))return;z.en=0;z.hits++;const dead=z.hits>=z.hp,left=1-z.hits/z.hp,foe=z.foe,t=TECH[ST.heroId()];
+  if(dead)defeatFoe(z,1000);if(z.won)$$('.opt').forEach(b=>b.disabled=true);save();const pct=Math.round(100/z.hp);
+  Arena.title(t[0],t[3]);ST.burst(()=>{hud();ST.enemyHit();Arena.num(ST.foeEl(),pct,1);dead?slay(foe):Arena.land(true,left)});const b=$('.bst');if(b){b.disabled=true;b.classList.remove('full');b.querySelector('span').textContent=''}
+  if(z.won&&z.story)setTimeout(()=>{if(S.sess===z&&V==='quiz')finish()},RM()?900:3200)}
+function slay(foe){Arena.fall();setTimeout(()=>{if(ST){ST.enemyDie();ST.cheer();Arena.call('Defeated',foe)}},280)}
 function qstep(){const z=S.sess;if(!z)return;if(z.k>=z.items.length)return finish();const M=MODES[z.type],it=z.items[z.k],s=sub(it.s),q=s.q[it.i],mock=z.type=='mock',got=z.ans[z.k];hud();
   $('#qa').innerHTML=`<div class="qmeta"><span class="tag">${esc(short(s))}</span><span class="mu">${z.type=='speed'?'':(z.k+1)+' of '+z.items.length}</span>${mock?'<b id="tm" class="tm"></b>':''}${z.pu>0&&M.inst&&z.type!='speed'?`<button class="btn link pu" id="pu">Remove two (${z.pu} left)</button>`:''}</div>
   <h2 class="qq">${esc(q.q)}</h2><div id="ops">${it.p.map((j,idx)=>`<button class="opt" data-j="${j}"><span class="lt">${'ABCD'[idx]}</span><span>${esc(q.o[j])}</span></button>`).join('')}</div>
   <div id="ex"></div>`;
   $$('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.j));const pu=$('#pu');if(pu)pu.onclick=()=>{if(z.pu<1||z.ans[z.k]!==undefined)return;z.pu--;shuf(it.p.filter(j=>j!==0)).slice(0,2).forEach(j=>{const b=$(`.opt[data-j="${j}"]`);b.disabled=true;b.classList.add('x')});pu.remove();save();SND.tap()};
   Arena.think(true)}
-function answer(j){const z=S.sess,it=z.items[z.k];if(z.ans[z.k]!==undefined)return;const s=sub(it.s),q=s.q[it.i],ok=j===0,M=MODES[z.type],mock=z.type=='mock',key=s.id+'.'+it.i;
+function answer(j){const z=S.sess,it=z.items[z.k];if(z.ans[z.k]!==undefined||z.story&&z.won)return;const s=sub(it.s),q=s.q[it.i],ok=j===0,M=MODES[z.type],mock=z.type=='mock',key=s.id+'.'+it.i;
   z.ans[z.k]=j;const d=S.done[s.id]||(S.done[s.id]={a:0,c:0});d.a++;if(ok)d.c++;S.fa[key]=ok?1:0;S.tot.a++;if(ok)S.tot.c++;touch();S.day.q++;
   const ei=S.err.findIndex(e=>e.s+'.'+e.i==key);if(ok&&ei>=0)S.err.splice(ei,1);else if(!ok&&ei<0)S.err.push({s:s.id,i:it.i});
   Arena.think(false);const btn=$(`.opt[data-j="${j}"]`);
   if(ok){z.combo++;z.best=Math.max(z.best,z.combo);S.tot.best=Math.max(S.tot.best,z.combo);const x=(mock?15:10)+Math.min(z.combo,6)*2;z.gxp+=x;gain(x,btn);SND.ok();buzz(15);if(z.combo===5&&!z.shield&&M.lives){z.shield=1;toast('Shield earned. Your next miss costs no heart.','shield')}
     const alive=z.hp&&z.hits<z.hp&&!z.won;if(alive)z.hits++;const dead=alive&&z.hits>=z.hp;
     if(dead)defeatFoe(z);
-    if(ST&&M.inst){if(alive){const n=z.combo,left=1-z.hits/z.hp,foe=z.foe;Arena.swing();ST.attack(()=>{if(dead){ST.enemyHit();Arena.fall();setTimeout(()=>{if(ST){ST.enemyDie();ST.cheer();Arena.call('Defeated',foe)}},260)}else{ST.enemyHit();Arena.land(n>=3,left,n>=3?n+' in a row':'')}})}else ST.cheer()}}
+    if(M.inst&&z.type!=='speed')z.en=Math.min(FULL,(z.en||0)+(RM()?2:1));
+    if(ST&&M.inst){if(alive){const n=z.combo,left=1-z.hits/z.hp,foe=z.foe,fast=z.type==='speed',pct=Math.round(100/z.hp);let crit=false;Arena.swing();
+      const h=ST.attack(()=>{ST.enemyHit();Arena.num(ST.foeEl(),pct,crit);if(dead)slay(foe);else Arena.land(crit||n>=3,left,crit?'Perfect strike':n>=3?n+' in a row':'')},{tc:fast?.2:.74});
+      if(!fast)Arena.aim(ST.foeEl(),720,()=>{crit=true;h.up();z.en=Math.min(FULL,z.en+1);save();if(S.sess===z)hud()})}else ST.cheer()}}
   else{z.combo=0;let saved=0;if(M.lives){if(z.shield){z.shield=0;saved=1;if(!ST)toast('Your shield took the hit.','shield')}else z.lives--}SND.no();buzz([40,40,40]);
-    if(ST&&M.inst)ST.enemyAttack(()=>saved?Arena.block():Arena.hurt(true))}
+    if(ST&&M.inst)ST.enemyAttack(()=>saved?Arena.block():Arena.hurt(true),{tc:z.type==='speed'?.18:.34})}
   if(mock){z.k++;save();return qstep()}
   $$('.opt').forEach(b=>{const jj=+b.dataset.j;b.disabled=true;if(jj===0)b.classList.add('c');else if(jj===j)b.classList.add('w')});
   hud();save();checkBadges();
   let moved=0;const go2=()=>{if(moved)return;moved=1;if(z.won&&z.story)return finish();const dead=M.lives&&z.lives<=0;z.k++;save();if(dead)return finish();qstep()};
-  if(ok){$('#ex').innerHTML=`<button class="exp ok slim" id="nx">${ic('check')}Correct${z.combo>1?', '+z.combo+' in a row':''} <small>Tap to continue</small></button>`;$('#nx').onclick=go2;setTimeout(go2,z.type=='speed'?650:z.hp&&z.hits>=z.hp?2100:1300)}
-  else{const t0=Date.now(),show=()=>{if(V!=='quiz'||S.sess!==z)return;popup({ok:false,title:'Not quite',correct:q.o[0],why:Array.isArray(q.x)?q.x[0]:q.x,yours:q.o[j],yw:Array.isArray(q.x)?q.x[j]:''},()=>{if(z.type=='speed'&&z.end)z.end+=Date.now()-t0;go2()})};/* let the blow land before the explanation opens */ST&&!RM()?setTimeout(show,z.type=='speed'?500:900):show()}}
+  if(ok){$('#ex').innerHTML=`<button class="exp ok slim" id="nx">${ic('check')}Correct${z.combo>1?', '+z.combo+' in a row':''} <small>Tap to continue</small></button>`;$('#nx').onclick=go2;setTimeout(go2,z.type=='speed'?650:!ST||RM()?1300:z.hp&&z.hits>=z.hp?2900:1950)}
+  else{const t0=Date.now(),show=()=>{if(V!=='quiz'||S.sess!==z)return;popup({ok:false,title:'Not quite',correct:q.o[0],why:Array.isArray(q.x)?q.x[0]:q.x,yours:q.o[j],yw:Array.isArray(q.x)?q.x[j]:''},()=>{if(z.type=='speed'&&z.end)z.end+=Date.now()-t0;go2()})};/* let the blow land before the explanation opens */ST&&!RM()?setTimeout(show,z.type=='speed'?550:1150):show()}}
 /* popup explaining the correct answer after a miss (no scrolling needed) */
 function popup(o,onClose){closePop();const m=document.createElement('div');m.className='modal';m.id='pop';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
   m.innerHTML=`<div class="sheet"><h3>${o.ok?'Correct':esc(o.title||'Not quite')}</h3><p class="ans"><small>Correct answer</small><b>${esc(o.correct)}</b></p><p class="why">${esc(o.why||'')}</p>${o.yours?`<p class="mu yours">You chose: ${esc(o.yours)}${o.yw?'. '+esc(o.yw):''}</p>`:''}<button class="btn pri wide" id="popgo">Continue</button></div>`;
   document.body.append(m);const done=()=>{if(!m.isConnected)return;m.remove();onClose&&onClose()};$('#popgo').onclick=done;m.onclick=e=>{if(e.target===m)done()};m._done=done;$('#popgo').focus({preventScroll:true})}
 function closePop(){const m=$('#pop');if(m)m.remove()}
 
-document.addEventListener('keydown',e=>{if(V!=='quiz'||!S.sess||e.target.tagName==='INPUT'||$('#ask'))return;const k=e.key;if('1234'.includes(k)&&k.length==1){const b=$$('.opt')[+k-1];if(b&&!b.disabled)b.click()}else if((k==='Enter'||k===' ')&&$('#pop')){e.preventDefault();$('#pop')._done()}else if((k==='Enter'||k===' ')&&$('#nx')){e.preventDefault();$('#nx').click()}});
+document.addEventListener('keydown',e=>{if(V!=='quiz'||!S.sess||e.target.tagName==='INPUT'||$('#ask'))return;const k=e.key;if('1234'.includes(k)&&k.length==1){const b=$$('.opt')[+k-1];if(b&&!b.disabled)b.click()}else if((k==='Enter'||k===' ')&&$('#pop')){e.preventDefault();$('#pop')._done()}else if((k==='Enter'||k===' ')&&$('#nx')){e.preventDefault();$('#nx').click()}else if(k==='e'&&!$('#pop')){const b=$('.bst');if(b&&!b.disabled)b.click()}});
 function finish(){clearInterval(TM);const z=S.sess;if(!z||z.done)return;z.done=true;const M=MODES[z.type];
   const n=z.type=='speed'||z.lives<=0&&M.lives||(z.story&&z.won)?z.ans.filter(x=>x!==undefined).length:z.items.length;const ans=z.items.slice(0,Math.max(n,z.ans.length)),ok=ans.filter((it,k)=>z.ans[k]===0).length,tot=Math.max(ans.length,1),sc=pc(ok,tot);
   const dead=M.lives&&z.lives<=0&&!z.won,won=z.story?!!z.won:sc>=75;

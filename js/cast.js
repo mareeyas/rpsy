@@ -34,6 +34,7 @@ warn:'M12 4l9 16H3zM12 10v4.500M12 17.200v.1',
 back:'M14.500 5.500L8 12l6.500 6.500',next:'M9.500 5.500L16 12l-6.500 6.500',
 scroll:'M7 4h12v13a3 3 0 0 1-3 3H6a2 2 0 0 1-2-2v-2h9v2a2 2 0 0 0 3 1.500M7 4v12M10.500 8h5M10.500 11.500h5',
 skull:'M12 3.500c-4.500 0-7.500 3-7.500 7 0 2.500 1.200 4 2.500 5v4h10v-4c1.300-1 2.500-2.500 2.500-5 0-4-3-7-7.500-7zM9 11h.01M15 11h.01M10.500 19.500V17M13.500 19.500V17',
+burst:'M12 2.500l2.200 6.300 6.300-2.300-3.800 5.500 3.800 5.500-6.300-2.300L12 21.500l-2.200-6.300-6.300 2.300 3.800-5.500-3.800-5.500 6.300 2.300z',
 half:'M4 12h16M7 6l10 12',
 chart:'M4 4v16h16M7.500 16c3 0 3-9 5.500-9s2.500 9 5.500 9',
 sprout:'M12 20v-9M12 13c0-4-3-6-7-6 0 4 3 6 7 6zM12 11c0-3.500 2.500-5.500 7-5.500 0 4-3 5.500-7 5.500z',
@@ -94,7 +95,7 @@ const src=(p,k)=>ART+p+'-'+k+'.webp';
 function figure(cls){
   const el=document.createElement('div');el.className='fig '+cls;el.innerHTML='<div class="bod"></div>';
   const bod=el.firstChild;let cur=0,tm=0,im=[];
-  const pose=(k,ms)=>{clearTimeout(tm);if(!im[k]||(k&&!im[k].complete))k=0;cur=k;im.forEach((x,i)=>x.classList.toggle('on',i===k));if(ms&&k)tm=setTimeout(()=>pose(0),ms)};
+  const pose=(k,ms)=>{clearTimeout(tm);if(!im[k]||(k&&!im[k].naturalWidth))k=0;cur=k;im.forEach((x,i)=>x.classList.toggle('on',i===k));if(ms&&k)tm=setTimeout(()=>pose(0),ms)};
   return{el,bod,pose,get k(){return cur},
     set(base,n){clearTimeout(tm);cur=0;im=[];const list=[];for(let i=0;i<n;i++){const x=new Image();x.alt='';x.draggable=false;x.src=src(base,i);if(!i)x.className='on';list.push(x);im.push(x)}bod.replaceChildren(...list)},
     stop(){clearTimeout(tm)}}}
@@ -102,36 +103,48 @@ const anim=(el,frames,opt)=>{if(calm()||!el.animate)return null;return el.animat
 function stage(el,o){
   o=o||{};let dead=false;const timers=new Set();
   const later=(f,ms)=>{const t=setTimeout(()=>{timers.delete(t);if(!dead)f()},ms);timers.add(t);return t};
-  [...el.children].forEach(x=>{if(x.matches('.scn,.fig,.strike'))x.remove()});
+  [...el.children].forEach(x=>{if(x.matches('.scn,.fig'))x.remove()});
   const bg=document.createElement('div');bg.className='scn';bg.innerHTML=`<img src="${ART}s-${o.bg||'room'}.webp" alt="" decoding="async">`;el.prepend(bg);
   const battle=o.mode==='battle',me=figure('hero '+(battle?'left':o.side||'mid'));bg.after(me.el);
   let foe=null;const team=new Map(),st={};
-  const setHero=id=>{id=byId[id]?id:'freud';me.set('p-'+id,4)};setHero(o.hero);
+  const setHero=id=>{id=byId[id]?id:'freud';me.id=id;me.set('p-'+id,5)};setHero(o.hero);
   const ensure=c=>{if(foe){foe.stop();foe.el.remove()}foe=figure(c);me.el.after(foe.el)};
-  const setEnemy=k=>{k=R3M.KINDS[k]?k:'ghoul';ensure('beast '+k);foe.set('m-'+k,3)};
+  const setEnemy=k=>{k=R3M.KINDS[k]?k:'ghoul';ensure('beast '+k);foe.kind=k;foe.set('m-'+k,3)};
   const enemyShow=()=>{if(!foe)return;const f=foe;anim(f.el,[{opacity:0,transform:'translateY(14%) scale(.9)',filter:'blur(10px) brightness(.2)'},{opacity:1,transform:'none',filter:'none'}],{duration:900,easing:'cubic-bezier(.2,.7,.2,1)'});later(()=>{if(f===foe)f.pose(1,520)},800)};
   /* up to three opponents stand together; list = [{uid,hero}] */
   const setTeam=list=>{if(list.length===team.size&&list.every(p=>team.has(p.uid)&&team.get(p.uid).id===p.hero))return;team.forEach(f=>{f.stop();f.el.remove()});team.clear();
-    list.forEach((p,i)=>{const f=figure(`hero right n${list.length} s${list.length-1-i}`);f.id=p.hero;f.set('p-'+(byId[p.hero]?p.hero:'freud'),4);team.set(p.uid,f);me.el.before(f.el)})};
+    list.forEach((p,i)=>{const f=figure(`hero right n${list.length} s${list.length-1-i}`);f.id=p.hero;f.set('p-'+(byId[p.hero]?p.hero:'freud'),5);team.set(p.uid,f);me.el.before(f.el)})};
   const teamOut=(uid,out)=>{const f=team.get(uid);if(f)f.el.classList.toggle('out',!!out)};
   if(battle&&o.enemy){setEnemy(o.enemy.kind);enemyShow()}
-  /* a chalk stroke across the target, or claw marks across you */
-  const strike=(target,claws)=>{const s=document.createElement('div');s.className='strike '+(claws?'claw ':'chalk ')+target;
-    s.innerHTML=claws?'<svg viewBox="0 0 100 100"><path pathLength="1" d="M22 8C34 38 38 62 34 94"/><path pathLength="1" d="M46 4C56 36 60 64 56 96"/><path pathLength="1" d="M70 8C78 36 80 62 74 92"/></svg>':'<svg viewBox="0 0 100 100"><path pathLength="1" d="M8 78C32 66 58 44 94 14"/><path pathLength="1" d="M14 30C40 40 62 60 90 88"/></svg>';
-    el.append(s);later(()=>s.remove(),620)};
-  const lunge=(f,dir,pose,cb)=>{f.pose(pose,760);anim(f.el,[{transform:'none'},{transform:`translateX(${dir*-4}%)`,offset:.25},{transform:`translateX(${dir*16}%) scale(1.06)`,offset:.55},{transform:'none'}],{duration:640,easing:'ease-in-out'});later(()=>cb&&cb(),calm()?60:330)};
-  const shake=(f,pose)=>{f.pose(pose,760);anim(f.el,[{transform:'none',filter:'none'},{transform:'translateX(5%) rotate(2deg)',filter:'brightness(1.9)',offset:.15},{transform:'translateX(-4%) rotate(-1.5deg)',filter:'brightness(.7)',offset:.4},{transform:'translateX(2%)',offset:.7},{transform:'none',filter:'none'}],{duration:520})};
+  /* where things are on the stage, in pixels: fx, fy are fractions of the picture itself */
+  const at=(f,fx,fy)=>{const E=el.getBoundingClientRect(),k=E.width/(el.offsetWidth||E.width)||1,im=f.bod.querySelector('img.on')||f.bod.firstChild,r=f.el.getBoundingClientRect(),q=im&&im.naturalWidth?im.naturalHeight/im.naturalWidth:1.15,w=Math.min(r.width,r.height/q),h=w*q,x=f.el.classList.contains('left')?1-fx:fx;
+    return[(r.left-E.left+r.width/2+(x-.5)*w)/k,(r.bottom-E.top-h-(/spider|horror/.test(f.el.className)?(r.height-h)*.6:0)+fy*h)/k]};
+  const hand=f=>f===foe?at(f,.3,.55):at(f,.115,.55),chest=f=>f===foe?at(f,.48,.5):at(f,.45,.55);
+  /* one attack in three beats: gather, release, impact. Returns a handle; up() turns it into a critical hit */
+  const cast=(f,targets,o,cb)=>{o=o||{};const isFoe=f===foe,T=isFoe?null:TECH[f.id]||TECH.freud,k=isFoe?FOEFX[f.kind]||'claw':T[1],h={big:!!o.big,el:k,fx:[]};
+    const go=targets.filter(Boolean);let ti=.2;go.forEach((t,i)=>{const x=FX.cast({el:k,a:hand(f),b:chest(t),big:h.big,lead:!i,tc:o.tc,n:isFoe?0:T[2],scale:go.length>2?.7:go.length>1?.82:1});h.fx.push(x);ti=x.ti});if(!go.length)ti=calm()?.06:.4;
+    const tc=Math.max(0,ti-.18),d=isFoe?-1:f.el.classList.contains('left')?1:-1;h.ti=ti;h.up=()=>{h.big=true;h.fx.forEach(x=>x.up())};
+    f.pose(isFoe?1:4,ti*1000+460);if(!calm())el.classList.add('dusk');
+    if(k==='claw'&&isFoe)SFX.throat(f.kind,.12);else SFX.charge(k,tc);
+    /* lean back while gathering, then drive forward */
+    const D=ti*1000+520,p=tc*1000/D,q=ti*1000/D,far=k==='claw'?34:5;anim(f.el,[{transform:'none',easing:'ease-out'},{transform:`translateX(${-d*2.5}%) scale(.985)`,offset:p,easing:'cubic-bezier(.5,0,.9,.4)'},{transform:`translateX(${d*far}%) scale(${k==='claw'?1.12:1.04})`,offset:q,easing:'cubic-bezier(.1,.7,.3,1)'},{transform:'none'}],{duration:D});
+    if(!o.quiet&&tc>.1)later(()=>SFX.swing(),tc*1000-60);
+    later(()=>{if(k==='claw')SFX.rip(h.big);else SFX.impact(k,h.big);if(cb)cb(h)},ti*1000);later(()=>el.classList.remove('dusk'),ti*1000+240);return h};
+  const shake=(f,pose)=>{f.pose(pose,820);const d=f.el.classList.contains('left')?-1:1;anim(f.el,[{transform:'none',filter:'brightness(1.35)'},{transform:`translateX(${d*7}%) rotate(${d*3}deg)`,filter:'brightness(.8)',offset:.16,easing:'ease-out'},{transform:`translateX(${d*5}%) rotate(${d*2}deg)`,offset:.42},{transform:'none',filter:'none'}],{duration:640,easing:'ease-in-out'})};
   Object.assign(st,{setHero,setEnemy,enemyShow,
     wave(){me.pose(2,1700)},
     cheer(){me.pose(2,2200);anim(me.el,[{transform:'none'},{transform:'translateY(-3%)',offset:.3},{transform:'none',offset:.6},{transform:'translateY(-1.2%)',offset:.78},{transform:'none'}],{duration:760,easing:'ease-out'})},
-    attack(cb){lunge(me,1,2,()=>{strike('onfoe');if(cb)cb()})},
+    attack(cb,o){return cast(me,o&&o.uids?o.uids.map(u=>team.get(u)):[foe],o,cb)},
+    /* the signature move: the light drops and you step forward */
+    burst(cb,o){me.el.classList.add('front');later(()=>me.el.classList.remove('front'),1500);return cast(me,o&&o.uids?o.uids.map(u=>team.get(u)):[foe],{...o,big:true,tc:.95},cb)},
     enemyHit(){if(foe)shake(foe,2)},hurt(){shake(me,3)},
     enemyDie(){if(!foe)return;const f=foe;f.pose(2);if(!anim(f.el,[{opacity:1,transform:'none',filter:'none'},{opacity:.9,transform:'translateX(3%) rotate(3deg)',filter:'brightness(2)',offset:.2},{opacity:0,transform:'translateY(22%) scale(1.1,.55)',filter:'blur(14px) brightness(.2)'}],{duration:900,easing:'ease-in',fill:'forwards'}))f.el.style.opacity=0},
-    enemyAttack(cb){if(!foe)return cb&&cb();lunge(foe,-1,1,()=>{strike('onme',1);shake(me,3);if(cb)cb()})},
+    enemyAttack(cb,o){if(!foe)return cb&&cb();cast(foe,[me],o,()=>{shake(me,3);if(cb)cb()})},
     setTeam,teamOut,figOf(uid){const f=team.get(uid);return f?f.el:me.el},foeEl:()=>foe&&foe.el,meEl:me.el,meOut(o){me.el.classList.toggle('out',!!o)},
     teamHit(uids){uids.forEach((u,i)=>later(()=>{const f=team.get(u);if(f)shake(f,3)},i*70))},
-    teamAttack(uid,cb){const f=team.get(uid);if(!f)return cb&&cb();lunge(f,-1,2,cb)},strike,
-    dispose(){dead=true;timers.forEach(clearTimeout);timers.clear();me.stop();if(foe)foe.stop();team.forEach(f=>f.stop())}});
+    teamAttack(uid,uids,cb,o){const f=team.get(uid);if(!f)return cb&&cb();cast(f,uids.map(u=>team.get(u)||me),o,cb)},heroId:()=>me.id,
+    dispose(){dead=true;FX.off();timers.forEach(clearTimeout);timers.clear();me.stop();if(foe)foe.stop();team.forEach(f=>f.stop())}});
+  if(battle)FX.on(el);
   /* blinking keeps a still portrait alive */
   const blink=()=>{if(!calm()&&!document.hidden){if(me.k===0)me.pose(1,130);team.forEach(f=>{if(Math.random()>.5)later(()=>{if(f.k===0)f.pose(1,130)},Math.random()*1400)})}later(blink,2600+Math.random()*3200)};later(blink,1800);
   el.onclick=e=>{if(!e.target.closest('button,a'))el.dispatchEvent(new CustomEvent('tap3d'))};

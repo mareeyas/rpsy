@@ -9,7 +9,9 @@ Study game for the Philippine psychologist (RPsy) board exam: 779 questions, 31 
 | `data/fix-options.js` | Answer choices of similar length and difficulty. Do not edit: change `content/fixes-*.txt`, then run `node tools/fix-options.js` |
 | `js/core.js` | Saved progress, XP, sound, dialogs and moving between screens |
 | `js/cast.js` | Icons, psychologists, monsters and the picture stage |
-| `js/arena.js` | Battle atmosphere: weather, sound, camera, hits and what monsters say |
+| `js/sfx.js` | Every sound, built from filtered noise, struck resonances and a shared room echo |
+| `js/fx.js` | Attack effects (WebGL) and `TECH`, the signature move and element of each psychologist |
+| `js/arena.js` | Battle atmosphere: weather, camera, timed strikes, energy gauge, hits and what monsters say |
 | `js/home.js`, `js/learn.js`, `js/play.js`, `js/profile.js` | One file for each group of screens |
 | `js/journey.js`, `js/online.js` | Story, accounts and battles with friends |
 | `js/room-core.js` | Battle rules, shared by the server and practice matches |

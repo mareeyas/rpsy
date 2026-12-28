@@ -29,8 +29,7 @@ const totalQ=()=>subs().reduce((a,s)=>a+s.q.length,0);
 
 /* ---------- fx: sound, confetti, toasts ---------- */
 let AC=null;
-function tone(seq,type='sine',vol=.07){if(!S.set.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;seq.forEach(([f,d,o],i)=>{const os=AC.createOscillator(),g=AC.createGain();os.type=type;os.frequency.value=f;g.gain.setValueAtTime(0,t+o);g.gain.linearRampToValueAtTime(vol,t+o+.01);g.gain.exponentialRampToValueAtTime(.0001,t+o+d);os.connect(g).connect(AC.destination);os.start(t+o);os.stop(t+o+d+.02)})}catch(e){}}
-const SND={ok:()=>tone([[660,.12,0],[880,.18,.09]],'triangle'),no:()=>tone([[220,.22,0],[160,.3,.12]],'sawtooth',.05),up:()=>tone([[523,.12,0],[659,.12,.1],[784,.12,.2],[1046,.3,.3]],'triangle'),tap:()=>tone([[520,.05,0]],'sine',.04),win:()=>tone([[523,.1,0],[659,.1,.1],[784,.1,.2],[659,.1,.3],[1046,.4,.4]],'triangle')};
+const SND={ok:()=>{if(!fighting())SFX.good()},no:()=>{if(!fighting())SFX.bad()},up:()=>SFX.rise(),tap:()=>SFX.tap(),win:()=>SFX.victory()};
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const RM=()=>S.set.mo||matchMedia('(prefers-reduced-motion:reduce)').matches;
 let parts=[],raf=0;

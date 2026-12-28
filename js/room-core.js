@@ -1,7 +1,7 @@
 /* RPsy battle room rules. One copy, used by the server (worker/index.js) and by practice matches inside the app (online.js).
    It knows nothing about sockets: a connection is any object with send(message) and close(reason). */
 (function(g){
-const QDUR=20000,MAXP=4,DMG=18,START=3000,NEXT=2300,LATE=900,KO=2000,GRACE=25000,STALE=100000;
+const QDUR=20000,MAXP=4,DMG=18,START=3000,NEXT=2300,LATE=900,KO=2000,EN=3,BLAST=12,GRACE=25000,STALE=100000;
 /* question counts of the app version from before clients reported their own; used for clients that do not say */
 const OLD={pers:58,assess:99,abn:270,ethr:25,dev:19,cth:78,res:44};
 class RoomCore{
@@ -15,7 +15,7 @@ class RoomCore{
   all(m,fight){for(const p of this.players.values())if(!fight||!p.wait)this.send(p,{...m})}
   tallyList(){return[...this.tally.values()].sort((a,b)=>b.wins-a.wins||a.battles-b.battles)}
   bank(){const o={...null};for(const p of this.list()){const b=p.bank||OLD;for(const id in b)o[id]=o[id]===undefined?b[id]:Math.min(o[id],b[id]);for(const id in o)if(b[id]===undefined)o[id]=0}return o}
-  view(){return{t:'lobby',status:this.status,host:this.host,rounds:this.rounds,tally:this.tallyList(),bank:this.bank(),players:this.list().map(p=>({uid:p.uid,name:p.name,hero:p.hero,hp:p.hp,score:p.score,correct:p.correct,on:!!p.conn,wait:!!p.wait,left:!!p.left}))}}
+  view(){return{t:'lobby',status:this.status,host:this.host,rounds:this.rounds,tally:this.tallyList(),bank:this.bank(),players:this.list().map(p=>({uid:p.uid,name:p.name,hero:p.hero,hp:p.hp,score:p.score,correct:p.correct,en:p.en||0,on:!!p.conn,wait:!!p.wait,left:!!p.left}))}}
   pickHost(){const h=this.players.get(this.host);if(h&&h.conn)return;const n=this.list().find(p=>p.conn);this.host=n?n.uid:h?this.host:0}
   /* returns an error text when the player cannot come in */
   join(uid,name,hero,conn){
@@ -23,7 +23,7 @@ class RoomCore{
     if(!p&&this.players.size>=MAXP){/* free a seat held by someone who is gone */const gone=this.status!=='play'&&this.list().find(x=>!x.conn);if(gone)this.players.delete(gone.uid);else return'This room is full (4 players).'}
     if(p){if(p.conn&&p.conn!==conn){try{p.conn.send({t:'bye',m:'You opened this room somewhere else.',sn:this.now()})}catch(e){}try{p.conn.close('replaced')}catch(e){}}
       p.conn=conn;p.hero=hero||p.hero;p.name=name;p.gone=0;this.cancel(p.away);if(p.left){p.left=false;p.wait=this.status==='play'}}
-    else{p={uid,name,hero,hp:100,score:0,correct:0,ans:{},conn,wait:this.status==='play'};this.players.set(uid,p)}
+    else{p={uid,name,hero,hp:100,score:0,correct:0,en:0,ans:{},conn,wait:this.status==='play'};this.players.set(uid,p)}
     p.seen=0;this.pickHost();this.send(p,{t:'hello',you:uid});this.all(this.view());this.onChange();
     if(this.status==='play'&&!p.wait){this.send(p,{t:'start',qs:this.qs,resume:true});if(this.k>=0)this.send(p,{t:'q',k:this.k,at:this.qat,dur:QDUR,resume:true,a:p.ans[this.k]?1:0});this.all(this.view())}
     return''}
@@ -36,6 +36,7 @@ class RoomCore{
     if(m.t==='hi'){const b={};if(m.bank&&typeof m.bank==='object')for(const id of Object.keys(m.bank).slice(0,20))if(/^[a-z]{2,10}$/.test(id)&&Number.isInteger(m.bank[id])&&m.bank[id]>=0&&m.bank[id]<5000)b[id]=m.bank[id];p.bank=b;p.seen=this.now();return this.all(this.view())}
     if(m.t==='leave'){if(this.status==='play'&&!p.wait){p.left=true;p.conn=null;this.pickHost();this.all(this.view());this.settle()}else{this.players.delete(uid);p.conn=null;this.pickHost();this.all(this.view())}try{conn.close('left')}catch(e){}return this.onChange()}
     if(m.t==='say'){const t=this.now();if(!Number.isInteger(m.i)||m.i<0||m.i>5||t-(p.said||-1e9)<1200)return;p.said=t;return this.all({t:'say',uid:p.uid,i:m.i})}
+    if(m.t==='burst')return this.burst(p);
     if(m.t==='start')return this.begin(p,m);
     if(m.t==='ans')return this.answer(p,m)}
   begin(p,m){if(p.uid!==this.host||this.status==='play')return;
@@ -44,14 +45,17 @@ class RoomCore{
     if(this.players.size<2)return this.send(p,{t:'err2',m:'You need at least 2 players in the room.'});
     if(qs.length<3)return this.send(p,{t:'err2',m:'Someone has an older version of the app. Ask everyone to reload, then start again.'});
     this.qs=qs;this.status='play';this.k=-1;this.adv=-1;this.over=false;this.size=this.players.size;
-    for(const x of this.list()){x.hp=100;x.score=0;x.correct=0;x.ans={};x.wait=false;x.left=false}
+    for(const x of this.list()){x.hp=100;x.score=0;x.correct=0;x.en=0;x.ans={};x.wait=false;x.left=false}
     this.all({t:'start',qs});this.all(this.view());this.next(START)}
   answer(p,m){if(this.status!=='play'||this.over||p.wait||p.left||m.k!==this.k||p.ans[this.k]||p.hp<=0)return;const t=this.now()-this.qat;if(t<-600||t>QDUR+2500)return;
     /* the server clock decides; allow a little for a slow connection */
     const srv=Math.max(0,Math.min(QDUR,t)),cl=Number.isFinite(+m.ms)?Math.max(0,Math.min(QDUR,+m.ms)):srv,ms=Math.max(cl,srv-1500),ok=!!m.ok;p.ans[this.k]={ok,ms};let pts=0;const hits=[];
-    if(ok){pts=100+Math.round(50*(1-ms/QDUR));p.score+=pts;p.correct++;for(const o of this.fighters())if(o!==p&&o.hp>0){o.hp=Math.max(0,o.hp-DMG);hits.push({uid:o.uid,hp:o.hp})}}
-    this.all({t:'ev',k:this.k,uid:p.uid,ok,pts,score:p.score,hits},1);
+    if(ok){pts=100+Math.round(50*(1-ms/QDUR));p.score+=pts;p.correct++;p.en=Math.min(EN,(p.en||0)+1);for(const o of this.fighters())if(o!==p&&o.hp>0){o.hp=Math.max(0,o.hp-DMG);hits.push({uid:o.uid,hp:o.hp})}}
+    this.all({t:'ev',k:this.k,uid:p.uid,ok,pts,score:p.score,en:p.en||0,hits},1);
     if(!this.settle())this.check()}
+  /* three correct answers fill the gauge; a signature move then hits everyone still standing */
+  burst(p){if(this.status!=='play'||this.over||p.wait||p.left||p.hp<=0||this.k<0||(p.en||0)<EN||this.now()<this.qat)return;p.en=0;const hits=[];for(const o of this.fighters())if(o!==p&&o.hp>0){o.hp=Math.max(0,o.hp-BLAST);hits.push({uid:o.uid,hp:o.hp})}
+    this.all({t:'burst',k:this.k,uid:p.uid,en:0,hits},1);this.settle()}
   /* ends the battle when one or no fighter is left; true if it is over */
   settle(){if(this.status!=='play')return true;if(this.over)return true;const f=this.fighters();
     if(!f.some(p=>p.conn)&&f.every(p=>!p.conn)&&!f.length){this.abort();return true}

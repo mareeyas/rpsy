@@ -99,7 +99,7 @@ const SAYS=['Good luck','Nice one','Too easy','That was close','Wait, what?','Re
 function practice(n){leave();if(!S.hero){S.hero='freud';save()}const b=BT=fresh('');const ts=new Set(),after=(f,ms)=>{const t=setTimeout(()=>{ts.delete(t);if(BT===b)f()},ms);ts.add(t);return t},room=new RoomCore({after,cancel:t=>clearTimeout(t)});
   const me={send:m=>{const c=JSON.parse(JSON.stringify(m));after(()=>onMsg(c),0)},close(){}};b.local={room,me,end(){room.stop();ts.forEach(clearTimeout);ts.clear()}};
   room.join(1,(user()&&user().name)||'You',S.hero,me);room.message(1,me,{t:'hi',bank:bankOf()});
-  shuf(R3.ROSTER.filter(x=>x.id!==S.hero)).slice(0,n).forEach((h,i)=>{const uid=10+i,skill=.45+Math.random()*.3,c={close(){},send:m=>{if(m.t==='ev'&&m.uid===uid&&Math.random()<.22)after(()=>room.message(uid,c,{t:'say',i:m.ok?(Math.random()<.5?2:3):4}),700);if(m.t==='q')after(()=>room.message(uid,c,{t:'ans',k:m.k,ok:Math.random()<skill,ms:20000}),Math.max(0,m.at-Date.now())+2500+Math.random()*6000)}};room.join(uid,h.n.split(' ').at(-1)+' bot',h.id,c);room.message(uid,c,{t:'hi',bank:bankOf()})});
+  shuf(R3.ROSTER.filter(x=>x.id!==S.hero)).slice(0,n).forEach((h,i)=>{const uid=10+i,skill=.45+Math.random()*.3,c={close(){},send:m=>{if(m.t==='ev'&&m.uid===uid&&Math.random()<.22)after(()=>room.message(uid,c,{t:'say',i:m.ok?(Math.random()<.5?2:3):4}),700);if(m.t==='ev'&&m.uid===uid&&m.en>=3)after(()=>room.message(uid,c,{t:'burst'}),4200+Math.random()*2500);if(m.t==='q')after(()=>room.message(uid,c,{t:'ans',k:m.k,ok:Math.random()<skill,ms:20000}),Math.max(0,m.at-Date.now())+2500+Math.random()*6000)}};room.join(uid,h.n.split(' ').at(-1)+' bot',h.id,c);room.message(uid,c,{t:'hi',bank:bankOf()})});
   go('lobby')}
 function onMsg(m){if(!BT)return;if(m.sn){const o=Date.now()-m.sn;if(BT.off===null||o<BT.off)BT.off=o}
   if(m.t==='hello'){BT.you=m.you;BT.tries=0;const was=BT.dropped;BT.dropped=0;if(was){toast('You are connected again.','check');netView()}}
@@ -111,7 +111,7 @@ function onMsg(m){if(!BT)return;if(m.sn){const o=Date.now()-m.sn;if(BT.off===nul
   else if(m.t==='start'){BT.qs=m.qs;BT.status='play';BT.end=null;if(!m.resume){BT.koSaid=0;BT.run=new Map();BT.mark=new Map();BT.k=-1;BT.nx=null}if(V!=='battle')go('battle')}
   else if(m.t==='q'){const same=m.resume&&m.k===BT.k&&BT.my!==undefined;BT.k=m.k;BT.dur=m.dur;BT.at=m.at+BT.off;BT.nx=null;if(!same){BT.my=m.a?-1:undefined;BT.timed=false;BT.answered=new Set();BT.mark=new Map();BT.cd=0;BT.fresh=Date.now()+(m.resume?0:1600);closePop();if(V!=='battle')go('battle');else showQ()}else if(V!=='battle')go('battle')}
   else if(m.t==='nx'){BT.nx={at:Date.now()+m.in,last:m.last,k:m.k,len:m.in}}
-  else if(m.t==='ev')onEv(m);
+  else if(m.t==='ev')onEv(m);else if(m.t==='burst')onBurst(m);
   else if(m.t==='say'){const s=SAYS[m.i];if(s&&V==='battle'&&ST){Arena.bubble(ST.figOf(m.uid),s,2200);Arena.lock()}}
   else if(m.t==='end'){BT.end=m.ranking;BT.tally=m.tally||BT.tally;BT.rounds=m.rounds||BT.rounds;BT.status='done';finishBattle()}}
 const names=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l.at(-1);
@@ -147,7 +147,9 @@ VIEWS.battle=function(){if(!BT)return go('vs');
 function dropBanner(){const d=$('#vdrop');if(!d||!BT)return;if(!BT.dropped){d.innerHTML='';return}d.innerHTML=BT.dropped===2?'<div class="note bad">Connection lost. <button class="btn pri" id="vrj">Rejoin</button></div>':'<div class="note bad">Connection lost. Trying again…</div>';if($('#vrj'))$('#vrj').onclick=()=>{BT.tries=0;BT.dropped=1;connect();dropBanner()}}
 /* who is still standing, on the stage */
 function seats(){if(!ST||!ST.setTeam||!BT)return;const L=BT.players.filter(p=>!p.wait),out=p=>p.hp<=0||p.left||!p.on;ST.setTeam(L.filter(p=>p.uid!==BT.you).slice(0,3).map(p=>({uid:p.uid,hero:heroOf(p)})));L.forEach(p=>p.uid===BT.you?ST.meOut(p.hp<=0):ST.teamOut(p.uid,out(p)));
-  const me=L.find(p=>p.uid===BT.you);Arena.danger(me&&me.hp>0&&me.hp<=36&&BT.status==='play')}
+  const me=L.find(p=>p.uid===BT.you);Arena.danger(me&&me.hp>0&&me.hp<=36&&BT.status==='play');
+  /* an older server does not send energy, so there is no gauge */
+  if(me&&me.en!==undefined&&ST.burst){Arena.gauge(me.en,3,TECH[ST.heroId()][0],()=>{const p=BT&&BT.players.find(p=>p.uid===BT.you);if(p&&p.en>=3&&p.hp>0&&BT.status==='play'){send({t:'burst'});const b=$('.bst');if(b){b.disabled=true;b.classList.remove('full');b.querySelector('span').textContent=''}}})}}
 function board(){seats();const b=$('#vb');if(!b||!BT)return;const mk=BT.mark||new Map();b.innerHTML=BT.players.filter(p=>!p.wait).map(p=>`<div class="vp ${p.uid===BT.you?'me':''} ${p.hp<=0||p.left?'ko':''} ${p.on?'':'off'} ${p.hp>0&&p.hp<=36?'weak':''}" data-u="${p.uid}">${av(heroOf(p))}<div><b>${esc(p.name)}</b><span class="hp"><i style="width:${Math.max(0,p.hp)}%"></i></span></div><em>${p.score}</em>${mk.has(p.uid)?`<span class="mk ${mk.get(p.uid)?'ok':'no'}" aria-label="${mk.get(p.uid)?'Answered correctly':'Answered wrong'}">${ic(mk.get(p.uid)?'check':'cross')}</span>`:''}</div>`).join('')}
 function showQ(){if(V!=='battle'||!BT||BT.k<0||!BT.qs)return;const it=BT.qs[BT.k],s=it&&sub(it[0]),q=s&&s.q[it[1]];
   if(!q){send({t:'ans',k:BT.k,ok:false,ms:20000});$('#vq').innerHTML='<p class="center">This question needs a newer version of the app. Reload after this battle.</p>';return}
@@ -176,17 +178,21 @@ function pick(j){if(!BT||BT.my!==undefined||$('#vq').classList.contains('veil')|
 function reveal(j){if(!$('#ops'))return;const it=BT.qs[BT.k],q=sub(it[0]).q[it[1]];
   $$('#ops .opt').forEach(b=>{const jj=+b.dataset.j;b.disabled=true;if(jj===0)b.classList.add('c');else if(jj===j)b.classList.add('w')});
   if(j===0)$('#vex').innerHTML='<div class="note good">'+ic('check')+'Correct</div>';
-  else{const at=BT.k,b0=BT;const show=()=>{if(V!=='battle'||BT!==b0||BT.k!==at||BT.nx&&BT.nx.at-Date.now()<900)return;popup({ok:false,title:j===null?'Time’s up':'Not quite',correct:q.o[0],why:Array.isArray(q.x)?q.x[0]:q.x,yours:j===null?'':q.o[j],yw:j===null?'':(Array.isArray(q.x)?q.x[j]:'')},null)};ST&&!RM()&&j!==null?setTimeout(show,450):show()}
+  else{const at=BT.k,b0=BT;const show=()=>{if(V!=='battle'||BT!==b0||BT.k!==at||BT.nx&&BT.nx.at-Date.now()<600)return;popup({ok:false,title:j===null?'Time’s up':'Not quite',correct:q.o[0],why:Array.isArray(q.x)?q.x[0]:q.x,yours:j===null?'':q.o[j],yw:j===null?'':(Array.isArray(q.x)?q.x[j]:'')},null)};ST&&!RM()&&j!==null?setTimeout(show,250):show()}
   BT.lastStat='';stat()}
-function onEv(m){if(!BT)return;const P=u=>BT.players.find(p=>p.uid===u),a=P(m.uid);if(a)a.score=m.score;m.hits.forEach(h=>{const t=P(h.uid);if(t)t.hp=h.hp});BT.answered&&BT.answered.add(m.uid);BT.mark&&BT.mark.set(m.uid,m.ok);const run=BT.run||(BT.run=new Map()),n=m.ok?(run.get(m.uid)||0)+1:0;run.set(m.uid,n);if(V!=='battle')return;board();
+function onEv(m){if(!BT)return;const P=u=>BT.players.find(p=>p.uid===u),a=P(m.uid);if(a){a.score=m.score;a.en=m.en}m.hits.forEach(h=>{const t=P(h.uid);if(t)t.hp=h.hp});BT.answered&&BT.answered.add(m.uid);BT.mark&&BT.mark.set(m.uid,m.ok);const run=BT.run||(BT.run=new Map()),n=m.ok?(run.get(m.uid)||0)+1:0;run.set(m.uid,n);if(V!=='battle')return;board();
   const me=BT.you,hitMe=m.hits.some(h=>h.uid===me),others=m.hits.filter(h=>h.uid!==me).map(h=>h.uid),down=m.hits.filter(h=>h.hp<=0);
   const falls=()=>down.forEach(h=>{const p=P(h.uid);if(!p)return;if(h.uid===me){if(!BT.koSaid){BT.koSaid=1;Arena.call('Knocked out','Watch how it ends')}}else Arena.call('Knocked out',p.name)});
-  if(ST&&ST.setTeam){const label=n>=3?n+' in a row':m.pts>=140?'Fast hit':'';
-    if(m.uid===me){if(m.ok&&others.length){Arena.swing();ST.attack(()=>{ST.teamHit(others);Arena.land(!!label||down.length>0,undefined,down.length?'':label);falls()});floatText('+'+m.pts,$('#st'))}else if(!m.ok)ST.hurt()}
-    else if(m.ok)ST.teamAttack(m.uid,()=>{ST.teamHit(others);if(hitMe){ST.strike('onme');ST.hurt();Arena.hurt(n>=3);buzz(60)}else Arena.lock();if(n>=3)Arena.bubble(ST.figOf(m.uid),n+' in a row!');falls()});
+  if(ST&&ST.setTeam){const label=n>=3?n+' in a row':m.pts>=140?'Fast hit':'',nums=big=>m.hits.forEach(h=>Arena.num(ST.figOf(h.uid),18,big));
+    if(m.uid===me){if(m.ok&&others.length){Arena.swing();ST.attack(()=>{ST.teamHit(others);nums(!!label);Arena.land(!!label||down.length>0,undefined,down.length?'':label);falls()},{uids:others,big:n>=3})}else if(!m.ok)ST.hurt()}
+    else if(m.ok)ST.teamAttack(m.uid,m.hits.map(h=>h.uid),()=>{ST.teamHit(others);nums(false);if(hitMe){ST.hurt();Arena.hurt(n>=3);buzz(60)}if(n>=3)Arena.bubble(ST.figOf(m.uid),n+' in a row!');falls()},{big:n>=3});
     else Arena.bubble(ST.figOf(m.uid),'Missed it',1500)}
   else if(P(me)&&P(me).hp<=0&&!BT.koSaid){BT.koSaid=1;toast('You were knocked out.','skull')}
   const pe=document.querySelector(`.vp[data-u="${m.uid}"]`);if(pe&&m.ok){pe.classList.add('pop');setTimeout(()=>pe.classList.remove('pop'),600)}stat()}
+/* someone unleashed their signature move */
+function onBurst(m){if(!BT)return;const P=u=>BT.players.find(p=>p.uid===u),a=P(m.uid),me=BT.you;if(a)a.en=0;m.hits.forEach(h=>{const t=P(h.uid);if(t)t.hp=h.hp});if(V!=='battle')return;board();if(!ST||!ST.setTeam||!a)return;
+  const t=TECH[heroOf(a)]||TECH.freud,ids=m.hits.map(h=>h.uid),others=ids.filter(u=>u!==me),hitMe=ids.includes(me),land=()=>{ST.teamHit(others);m.hits.forEach(h=>Arena.num(ST.figOf(h.uid),12,true));if(hitMe){ST.hurt();Arena.hurt(true);buzz(60)}else Arena.land(true);m.hits.filter(h=>h.hp<=0).forEach(h=>{if(h.uid===me){if(!BT.koSaid){BT.koSaid=1;Arena.call('Knocked out','Watch how it ends')}}else Arena.call('Knocked out',P(h.uid).name)})};
+  Arena.title(t[0],m.uid===me?t[3]:a.name+' used a signature move',m.uid!==me);if(m.uid===me)ST.burst(land,{uids:others});else ST.teamAttack(m.uid,ids,land,{big:true,tc:.8})}
 function finishBattle(){if(!BT)return;clearInterval(BT.tm);closePop();const r=BT.end,i=r.findIndex(x=>x.uid===BT.you),me=r[i]||{correct:0},win=!!me.win||(me.win===undefined&&i===0&&r.length>1);
   const xp=(BT.local?5:15)+(me.correct||0)*5+(win?(BT.local?10:30):0);BT.xp=xp;BT.win=win;BT.rank=i+1;gain(xp);touch();S.day.g++;if(win&&!BT.local)award('pvp');checkBadges();save();if(AU)push().catch(()=>{});go('vsres')}
 function resParts(){if(!BT||V!=='vsres')return;const t=$('#rt');if(t)t.innerHTML=tallyHtml();const a=$('#ra');if(a){a.innerHTML=actions();bindActions()}}
