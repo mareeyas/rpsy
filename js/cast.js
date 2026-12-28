@@ -46,6 +46,7 @@ scale:'M12 4v16M8 20h8M5 7h14M5 7l-2.500 6.500h5zM19 7l-2.500 6.500h5z',
 gate:'M4 20V9l2-1.500V5h2v2h3V5h2v2h3V5h2v2.500L20 9v11zM9.500 20v-4.500a2.500 2.500 0 0 1 5 0V20',
 clip:'M8 5H5.500v15h13V5H16M9 3.500h6v3H9zM9 11h6M9 15h6',
 bulb:'M9 17.500h6M10 20.500h4M12 3.500a6 6 0 0 0-3.500 10.800c.5.500.8 1.200.8 2h5.400c0-.8.300-1.500.8-2A6 6 0 0 0 12 3.500z',
+menu:'M4 7h16M4 12h16M4 17h16',lamp:'M9 9h6l1.500 2.500v6.500h-9v-6.500zM10 9V6.500a2 2 0 0 1 4 0V9M7 20.500h10M12 12v3.500',
 sync:'M19.500 9A8 8 0 0 0 5 8M4.500 4v4.500H9M4.500 15A8 8 0 0 0 19 16M19.500 20v-4.500H15'};
 const ic=(n,c)=>`<svg class="ic ${c||''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]||IC.star}"/></svg>`;
 const SUBIC={res:'chart',dev:'sprout',pers:'mirror',abn:'ward',assess:'ruler',cth:'talk',ethr:'scale',final:'gate'};

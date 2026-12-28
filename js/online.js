@@ -18,10 +18,12 @@ async function api(path,o={}){const ctl=new AbortController(),t=setTimeout(()=>c
 
 /* ---- merge local and cloud progress (never loses progress: takes the best of both) ---- */
 function merge(L,R){
+  const hk=Math.max(hkOf(L),hkOf(R));
   /* a reset on one device wins over older progress everywhere */
-  if((L.rst||0)!==(R.rst||0)){const w=JSON.parse(JSON.stringify((L.rst||0)>(R.rst||0)?L:R)),z=init();Object.keys(z).forEach(k=>{if(w[k]===undefined)w[k]=z[k]});w.set=Object.assign(z.set,L.set);w.sess=null;return w}
+  if((L.rst||0)!==(R.rst||0)){const w=JSON.parse(JSON.stringify((L.rst||0)>(R.rst||0)?L:R)),z=init();w.hk=hkOf(w);Object.keys(z).forEach(k=>{if(w[k]===undefined)w[k]=z[k]});w.set=Object.assign(z.set,L.set);w.sess=null;return w}
   const base=(R.xp||0)>(L.xp||0)?R:L,oth=base===R?L:R,o=JSON.parse(JSON.stringify(base)),d=init();
   Object.keys(d).forEach(k=>{if(o[k]===undefined)o[k]=d[k]});
+  o.hk=hk;o.amb=(L.amb||'')>(R.amb||'')?L.amb:R.amb||'';
   o.set=Object.assign(d.set,L.set);o.p=L.p||o.p;
   o.fa=Object.assign({},oth.fa,base.fa);
   o.done={};for(const k of new Set([...Object.keys(L.done||{}),...Object.keys(R.done||{})])){const a=(L.done||{})[k],b=(R.done||{})[k];o.done[k]=!a?b:!b?a:(a.a>=b.a?a:b)}
@@ -172,7 +174,7 @@ function tick(){if(!BT||V!=='battle'){BT&&clearInterval(BT.tm);return}const now=
   if(vq.classList.contains('veil')){vq.classList.remove('veil');vq.classList.add('qin');cd.textContent='';Arena.tick(true)}
   const left=Math.max(0,BT.dur-(now-BT.at)),bar=$('#vtb i');if(bar){bar.style.width=100*left/BT.dur+'%';bar.classList.toggle('low',left<5000);const n=Math.ceil(left/1000);if(left>0&&left<5000&&BT.my===undefined&&n!==BT.cd){BT.cd=n;Arena.tick(false)}}
   if(left<=0&&BT.my===undefined&&!BT.timed){BT.timed=true;reveal(null)}stat()}
-function rec(s,i,ok){const key=s.id+'.'+i,d=S.done[s.id]||(S.done[s.id]={a:0,c:0});d.a++;if(ok)d.c++;S.fa[key]=ok?1:0;S.tot.a++;if(ok)S.tot.c++;touch();S.day.q++;const ei=S.err.findIndex(e=>e.s+'.'+e.i==key);if(ok&&ei>=0)S.err.splice(ei,1);else if(!ok&&ei<0)S.err.push({s:s.id,i});save()}
+function rec(s,i,ok){const key=s.id+'.'+i,d=S.done[s.id]||(S.done[s.id]={a:0,c:0});d.a++;if(ok)d.c++;S.fa[key]=ok?1:0;S.tot.a++;if(ok)S.tot.c++;touch();S.day.q++;const ei=S.err.findIndex(e=>e.s+'.'+e.i==key);if(ok&&ei>=0)S.err.splice(ei,1);else if(!ok&&ei<0)S.err.push({s:s.id,i,d:td()});else if(!ok)S.err[ei].d=td();save()}
 function pick(j){if(!BT||BT.my!==undefined||$('#vq').classList.contains('veil')||BT.timed)return;const me=BT.players.find(p=>p.uid===BT.you);if(me&&me.hp<=0)return;
   const it=BT.qs[BT.k],s=sub(it[0]),ok=j===0;BT.my=j;send({t:'ans',k:BT.k,ok,ms:Math.max(0,Date.now()-BT.at)});rec(s,it[1],ok);if(ok){SND.ok();buzz(15)}else{SND.no();buzz([40,40,40])}reveal(j)}
 function reveal(j){if(!$('#ops'))return;const it=BT.qs[BT.k],q=sub(it[0]).q[it[1]];
@@ -215,7 +217,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(AU&&tq)
 function boot(){const q=new URLSearchParams(location.search).get('battle'),code=q?q.toUpperCase():SS.get('rpsy_join')||(AU&&SS.get('rpsy_room'));
   if(q)history.replaceState(null,'',location.pathname);
   if(code&&!AU){SS.set('rpsy_join',code);go('invite')}
-  if(AU)pull().then(()=>{if(['home','me','map','rank'].includes(V))render()}).catch(e=>{if(e.status===401){setAuth(null);st='out';if(code){SS.set('rpsy_join',code);go('invite')}}else st='err'}).finally(()=>{if(code&&AU){SS.del('rpsy_join');join(code)}})}
+  if(AU)pull().then(()=>{if(['home','me','map','rank','study','today'].includes(V))render()}).catch(e=>{if(e.status===401){setAuth(null);st='out';if(code){SS.set('rpsy_join',code);go('invite')}}else st='err'}).finally(()=>{if(code&&AU){SS.del('rpsy_join');join(code)}})}
 boot();
 return{user,card,bind,queue,push,pull,merge,join,bt:()=>BT,practice,_cut:()=>{if(BT&&BT.ws)BT.ws.close()}};
 })();

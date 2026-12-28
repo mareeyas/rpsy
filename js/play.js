@@ -2,14 +2,16 @@
 /* Practice menu, question runs and results */
 /* ---------- PLAY ---------- */
 const MODES={battle:{n:'Monster Battle',lives:3,inst:1},daily:{n:'Daily Challenge',lives:3,inst:1},speed:{n:'Speed Round',lives:0,inst:1,time:60},drill:{n:'Drill',lives:0,inst:1},weak:{n:'Weak Spots',lives:0,inst:1},mock:{n:'Practice Exam',lives:0,inst:0},story:{n:'Story Battle',lives:3,inst:1}};
-VIEWS.play=function(){const tot=totalQ(),L=subs(),row=(id,i,t,d,extra)=>`<button class="line" id="${id}" ${extra||''}>${ic(i)}<span><b>${t}</b><small>${d}</small></span>${ic('next')}</button>`;
+VIEWS.play=function(){const tot=totalQ(),L=subs(),row=(id,i,t,d,extra,m)=>{const o=!m||JN.mode(m);return `<button class="line ${o?'':'lk'}" id="${id}" ${o?extra||'':'disabled'}>${ic(o?i:'lock')}<span><b>${t}</b><small>${o?d:JN.modeNote(m)}</small></span>${o?ic('next'):''}</button>`},bo=JN.mode('battle');
   $('#app').innerHTML=`<h1>Practice</h1><p class="mu">${tot} questions with explanations.</p>
-  <button class="feature" id="m1"><img class="fb0" src="${ART}s-cth.webp" alt=""><img class="fm" src="${ART}m-ghoul-1.webp" alt=""><span><b>Monster Battle</b><small>8 questions, 3 hearts. Correct answers hit the monster. Wrong answers hit you.</small></span></button>
+  <button class="feature ${bo?'':'lk'}" id="m1" ${bo?'':'disabled'}><img class="fb0" src="${ART}s-cth.webp" alt=""><img class="fm" src="${ART}m-ghoul-1.webp" alt=""><span><b>Monster Battle</b><small>${bo?'8 questions, 3 hearts. Correct answers hit the monster. Wrong answers hit you.':JN.modeNote('battle')}</small></span></button>
   <button class="feature two" id="m6"><img class="fb0" src="${ART}s-room.webp" alt=""><img class="fm a" src="${ART}p-${hero().id}-2.webp" alt=""><img class="fm b" src="${ART}p-${hero().id==='horney'?'anna':'horney'}-0.webp" alt=""><span><b>Battle Friends</b><small>2 to 4 players answer the same questions live. The room keeps the score.</small></span></button>
-  <section class="sheetc">${row('m4','exam','Practice Exam','One minute per question. Answers at the end.','aria-expanded="false"')}
+  <section class="sheetc">${row('m4','exam','Practice Exam','One minute per question. Answers at the end.','aria-expanded="false"','mock')}
    <div id="bx" class="lens" hidden><p class="mu">How many questions?</p><div class="chipsrow">${[10,25,50,100,tot].filter((v,i,a)=>v<=tot&&a.indexOf(v)==i).map(v=>`<button class="btn ghost" data-n="${v}">${v===tot?'All '+v:v}</button>`).join('')}</div></div>
-   ${row('m2','timer','Speed Round','60 seconds. Build a streak of correct answers.')}${row('m3','sun','Daily Challenge',S.daily===td()?'Done today. You can replay it.':'10 questions, 50 extra XP')}${row('m5','mend','Weak Spots',S.err.length?`Retry ${S.err.length} question${S.err.length==1?'':'s'} you missed`:'Questions you miss are saved here')}${row('m7','cards','Flashcards',dueCards().length+' due for review','data-v="cards"')}</section>
+   ${row('m2','timer','Speed Round','60 seconds. Build a streak of correct answers.','','speed')}${row('m3','sun','Daily Challenge',S.daily===td()?'Done today. You can replay it.':'10 questions, 50 extra XP','','daily')}${row('m5','mend','Weak Spots',S.err.length?`Retry ${S.err.length} question${S.err.length==1?'':'s'} you missed`:'Questions you miss are saved here')}${row('m7','cards','Flashcards',dueCards().length+' due for review','data-v="cards"')}</section>
+  ${JN.modesOpen()||JN.mode('mock')?'':'<section class="sheetc row"><div><b>Is your exam soon?</b><p class="mu">You can open every practice mode now. The story stays the same.</p></div><button class="btn ghost" id="oa">Open everything</button></section>'}
   <h2>By subject</h2><div class="tiles">${L.map(s=>`<button class="tile" data-v="sub" data-a="${s.id}">${thumb(s.id)}<span><b>${esc(short(s))}</b><small>${s.q.length} questions</small></span></button>`).join('')}</div>`;
+  if($('#oa'))$('#oa').onclick=()=>{S.set.all=1;save();render()};
   $('#m1').onclick=()=>start('battle',L,8,{boss:1});$('#m2').onclick=()=>start('speed',L,300);$('#m3').onclick=startDaily;
   $('#m4').onclick=()=>{const b=$('#bx');b.hidden=!b.hidden;$('#m4').setAttribute('aria-expanded',String(!b.hidden))};
   $$('[data-n]').forEach(b=>b.onclick=()=>start('mock',L,+b.dataset.n));
@@ -60,7 +62,7 @@ function qstep(){const z=S.sess;if(!z)return;if(z.k>=z.items.length)return finis
   Arena.think(true)}
 function answer(j){const z=S.sess,it=z.items[z.k];if(z.ans[z.k]!==undefined||z.story&&z.won)return;const s=sub(it.s),q=s.q[it.i],ok=j===0,M=MODES[z.type],mock=z.type=='mock',key=s.id+'.'+it.i;
   z.ans[z.k]=j;const d=S.done[s.id]||(S.done[s.id]={a:0,c:0});d.a++;if(ok)d.c++;S.fa[key]=ok?1:0;S.tot.a++;if(ok)S.tot.c++;touch();S.day.q++;
-  const ei=S.err.findIndex(e=>e.s+'.'+e.i==key);if(ok&&ei>=0)S.err.splice(ei,1);else if(!ok&&ei<0)S.err.push({s:s.id,i:it.i});
+  const ei=S.err.findIndex(e=>e.s+'.'+e.i==key);if(ok&&ei>=0)S.err.splice(ei,1);else if(!ok&&ei<0)S.err.push({s:s.id,i:it.i,d:td()});else if(!ok)S.err[ei].d=td();
   Arena.think(false);const btn=$(`.opt[data-j="${j}"]`);
   if(ok){z.combo++;z.best=Math.max(z.best,z.combo);S.tot.best=Math.max(S.tot.best,z.combo);const x=(mock?15:10)+Math.min(z.combo,6)*2;z.gxp+=x;gain(x,btn);SND.ok();buzz(15);if(z.combo===5&&!z.shield&&M.lives){z.shield=1;toast('Shield earned. Your next miss costs no heart.','shield')}
     const alive=z.hp&&z.hits<z.hp&&!z.won;if(alive)z.hits++;const dead=alive&&z.hits>=z.hp;
@@ -97,13 +99,13 @@ function finish(){clearInterval(TM);const z=S.sess;if(!z||z.done)return;z.done=t
   if(z.lesson&&sc>=60)finishLesson(z.lesson.id,z.lesson.i);const res={z,ok,tot,sc,dead,won,bonus,first,jn,stars:jn?jn.stars:sc>=85?3:sc>=60?2:sc>0?1:0};S.sess=null;save();A=res;go('res',res)}
 VIEWS.res=function(){const{z,ok,tot,sc,dead,won,bonus,stars,first}=A,M=MODES[z.type],by={};
   z.items.slice(0,Math.max(tot,z.ans.length)).forEach((it,k)=>{if(z.ans[k]===undefined)return;const s=sub(it.s);by[s.n]=by[s.n]||[0,0];by[s.n][1]++;if(z.ans[k]===0)by[s.n][0]++});
-  const msg=dead?'You ran out of hearts. Read the explanations below and try again.':z.type=='speed'?`Time is up! You got ${ok} right. Best combo: x${z.best}.`:sc>=75?'Great result. Keep practicing a little every day.':'Read the explanations below. Questions you missed are saved in your Mistakes tab.';
+  const msg=z.story?(won?'':'The questions you missed will come back later in the story.'):dead?'You ran out of hearts. Read the explanations below and try again.':z.type=='speed'?`Time is up! You got ${ok} right. Best combo: x${z.best}.`:sc>=75?'Great result. Keep practicing a little every day.':'Read the explanations below. Questions you missed are saved under Weak Spots.';
   const ln=z.lesson&&lessonsOf(z.lesson.id)[z.lesson.i+1];
   $('#app').innerHTML=`<div class="stage win" id="st"><div class="lead"><h1>${dead?'You were defeated':z.story?(won?z.foe+' is defeated':'The monster survived'):(z.kills?z.kills+' monster'+(z.kills>1?'s':'')+' defeated':'Run finished')}</h1></div></div>
-  <div class="resh"><div class="big" id="bg">0%</div><div><div class="stars" aria-label="${stars} of 3 stars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}">${ic('star')}</span>`).join('')}</div><p><b>${ok} of ${tot} correct</b>, ${bonus} bonus XP${first?' for today’s challenge':''}</p><p class="mu">${msg}</p></div></div>
+  <div class="resh"><div class="big" id="bg">0%</div><div><div class="stars" aria-label="${stars} of 3 stars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}">${ic('star')}</span>`).join('')}</div><p><b>${ok} of ${tot} correct</b>, ${bonus} bonus XP${first?' for today’s challenge':''}</p>${msg?`<p class="mu">${msg}</p>`:''}</div></div>
   ${A.jn?window.JN.resButtons(A):z.lesson?`<div class="row2"><button class="btn acc" id="nl2">${ln?'Next lesson':'Back to subject'}</button><button class="btn ghost" id="ag">Practice again</button></div>`:'<div class="row2"><button class="btn acc" id="ag">Play again</button><button class="btn ghost" data-v="home">Home</button></div>'}
-  ${S.err.length?`<button class="btn ghost wide" id="wk">${ic('mend')}Retry ${S.err.length} saved mistake${S.err.length>1?'s':''}</button>`:''}
-  <p class="mu">Score by subject: ${Object.entries(by).map(([n,v])=>esc(n.replace('Advance ',''))+' '+v[0]+' of '+v[1]).join(', ')||'none'}</p>
+  ${S.err.length&&!z.story?`<button class="btn ghost wide" id="wk">${ic('mend')}Retry ${S.err.length} saved mistake${S.err.length>1?'s':''}</button>`:''}
+  ${z.story?'':`<p class="mu">Score by subject: ${Object.entries(by).map(([n,v])=>esc(n.replace('Advance ',''))+' '+v[0]+' of '+v[1]).join(', ')||'none'}</p>`}
   <h2>Explanations</h2>${z.items.slice(0,Math.max(tot,z.ans.length)).map((it,k)=>{if(z.ans[k]===undefined)return'';const q=sub(it.s).q[it.i],g=z.ans[k];return `<details class="rat ${g===0?'ok':'no'}"><summary>${ic(g===0?'check':'cross')}<span>${esc(q.q)}</span></summary><p><b>Answer:</b> ${esc(q.o[0])}</p><p class="mu">${esc(Array.isArray(q.x)?q.x[0]:q.x)}${g!==0&&Array.isArray(q.x)?'<br>Your answer ('+esc(q.o[g])+'): '+esc(q.x[g]||''):''}</p></details>`}).join('')}`;
   const el=$('#st');mount(el,{mode:'hero',side:'side',hero:hero().id,bg:place(z)});if(ST){setTimeout(()=>ST&&(won||sc>=60?ST.cheer():ST.hurt()),400)}
   if(!dead&&sc>=60){confetti(90);SND.win()}
