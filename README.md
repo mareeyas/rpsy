@@ -1,6 +1,19 @@
 # RPsy
 
-Study app for the Philippine psychologist (RPsy) and guidance counselor (RGC) licensure exams. Static front end (`index.html`, `app.js`, `online.js`, `chars3d.js`, `data.js`) plus an optional Cloudflare backend (`worker/index.js`) that provides accounts, cross-device progress sync, the leaderboard and live multiplayer battles. Without the backend the app still works fully as a guest on one device.
+Study game for the Philippine psychologist (RPsy) board exam: 779 questions, 31 lessons, flashcards, a story journey and live battles for 2 to 4 players. Plain JavaScript with an optional Cloudflare backend for accounts, sync, the leaderboard and battles. Without the backend it still works as a guest on one device.
+
+| File | What it holds |
+| --- | --- |
+| `data.js`, `book-data.js` | Questions and flashcards. Progress is saved by position, so only add new ones at the end |
+| `fix-options.js` | Evened-out answer choices, made from `content/` |
+| `learn-a.js`, `learn-b.js` | Lessons and their questions |
+| `cast.js` | Icons, psychologists, monsters and the stage |
+| `app.js`, `journey.js`, `online.js` | Study modes, story, accounts and battles |
+| `room-core.js` | Battle rules, shared by the server and practice matches |
+| `art/` | Pictures, rebuilt with `tools/art/build.sh` |
+| `preview.html` | Same app for a private preview page, with accounts off (not deployed) |
+
+Test the battle rules with `node tests/room.test.js`.
 
 ## Deploy the online features (Cloudflare)
 

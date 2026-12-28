@@ -1,0 +1,80 @@
+ethr.1|Take protective steps within legal limits|Keep the disclosure fully confidential|Wait to see if the plan comes up again|End therapy and refer the client out
+ethr.5|Its purpose and who will receive the results|The scoring key and the correct answers|The names of others who were tested|A guarantee of a favorable report
+ethr.7|Report it to the proper authorities|Keep it private to protect the relationship|Question the suspected abuser first|Wait until the child gives proof
+ethr.8|Decline and explain the boundary|Accept but avoid talking about therapy|Accept and record it in the case notes|End therapy so that you can accept
+ethr.9|Refer, or get training and supervision first|Accept and use the adult tests you know|Accept after reading a manual on autism|Accept but tell the family it is a first try
+ethr.10|Risks misuse and weakens test security|Lowers the reliability of the scores|Removes the client's right to feedback|Makes the examiner lose the copyright
+ethr.14|Kept secure with limited access|Shared with the referring employer|Given to colleagues for discussion|Destroyed once therapy ends
+ethr.17|The client is no longer benefiting|The client disagrees with the therapist|The client misses a session|The client reports a setback
+ethr.18|Danger to self or others|Refusal to take medication|A past psychiatric diagnosis|A request from the family
+ethr.19|A lawyer and an appeal|Choice of any hospital|Immediate release on request|Freedom from all evaluation
+ethr.20|Understands the charges and can assist counsel|Was sane when the offense was committed|Has no history of mental disorder|Is no longer a danger to others
+ethr.21|Did not know the act was wrong|Could not resist the impulse|Was under great stress|Was found unfit to stand trial
+ethr.23|Move people from jail into treatment|Set longer terms for repeat offenders|Decide on competence to stand trial|Commit people without a hearing
+ethr.24|Slightly more likely to be violent|Far more likely to be violent|Never a risk to other people|Mostly violent toward strangers
+dev.4|What a learner can do alone and with help|What a learner knows and has forgotten|What peers can do and what adults can do|What a child wants and what parents allow
+dev.12|Family and school|Laws and customs|A parent's workplace|Links between home and school
+dev.14|Fetal alcohol spectrum disorders|Down syndrome|Fragile X syndrome|Phenylketonuria
+cth.9|Explore ambivalence and build motivation|Confront denial and resistance|Teach relaxation and exposure|Interpret unconscious conflict
+cth.10|Chronically suicidal clients|Clients with specific phobias|Clients with chronic insomnia|Clients who stutter
+cth.12|Miracle question|Empty chair technique|Paradoxical directive|Early recollection
+cth.16|Here-and-now awareness|Unconscious drives|Reinforcement schedules|Family structure
+cth.20|Revisiting conflicts until change occurs|Practicing new behavior between sessions|Saying whatever comes to mind|Ending treatment in planned stages
+cth.22|Early bonds with caregivers|Faulty automatic thoughts|Schedules of reinforcement|Freedom and responsibility
+cth.23|A cohesive self built through empathy|Freedom from irrational demands|Balance among family subsystems|Integration of the shadow
+cth.26|Behave like the person they want to be|Speak to an imagined parent in a chair|Exaggerate the symptom on purpose|Recall their earliest memories
+cth.28|Unresolved feelings from the past|Goals left out of the treatment plan|Tasks not done between sessions|Secrets kept from the therapist
+cth.29|Wish for the very thing they fear|Shift attention away from themselves|Relax before facing the fear|Avoid the feared situation
+cth.30|Turn attention away from the self|Exaggerate the feared symptom|Monitor symptoms more closely|Dispute irrational beliefs
+cth.32|Choose their own behavior|Are driven by unconscious motives|Are shaped only by rewards|Need insight into the past
+cth.35|Steps that come closer to the goal|Only the finished behavior|Every response at fixed times|The absence of a behavior
+cth.36|Withholding the usual reinforcer|Adding an unpleasant consequence|Taking away a valued privilege|Pairing the behavior with illness
+cth.37|Full exposure without escape|Gradual exposure with relaxation|Exposure to images only|Pairing the stimulus with shock
+cth.38|Scheduling rewarding activities|Challenging core beliefs|Exploring early losses|Resolving role disputes
+cth.39|Examine automatic thoughts|Record dream content|Count target behaviors|Plan weekly activities
+cth.41|Tests a belief through a planned action|Rewards a behavior on a schedule|Pairs relaxation with a feared cue|Asks for the origin of a belief
+cth.42|Rigid, absolute demands|Repeated intrusive thoughts|Constant self-criticism|Fear of being alone
+cth.43|Disputing|Denying|Describing|Deciding
+cth.47|Seeing thoughts as only thoughts|Replacing thoughts with better ones|Tracing thoughts to childhood|Pushing thoughts out of mind
+cth.48|Open questions, Affirmations, Reflections, Summaries|Objectives, Actions, Rewards, Self-monitoring|Observation, Assessment, Referral, Support|Orientation, Awareness, Resistance, Stability
+cth.49|Client speech that favors change|Therapist advice about change|Client reasons for staying the same|A summary at the end of a session
+cth.50|Fix the client's problem|Agree with everything said|Avoid sensitive topics|Talk about oneself
+cth.51|Solution-focused therapy|Person-centered therapy|Psychoanalysis|Structural family therapy
+cth.52|Times when the problem was absent|Times when the problem was worst|The first time the problem appeared|People who also have the problem
+cth.53|Moments that contradict the problem story|Goals that differ from the family's goals|Symptoms that are rare in the population|Results better than the therapist expected
+cth.54|Drawing a third person into a conflict|Passing a pattern across three generations|Cutting off contact with relatives|Forming a coalition against an outsider
+cth.55|Map family patterns across generations|Record how often a behavior occurs|Rank feared situations by intensity|Rate progress on a ten-point scale
+cth.57|The therapist builds rapport with the family|Family members form a new alliance|Parents and children merge their roles|Several families are treated together
+cth.60|Shared power and social context|Therapist neutrality and distance|Insight into early drives|Control of reinforcement
+cth.63|Bilateral stimulation|Progressive relaxation|Applied muscle tension|Hypnotic regression
+cth.64|Warning signs and means restriction|A signed promise not to attempt|A list of the client's past failures|Daily sessions for one month
+cth.66|Therapeutic alliance|Specific technique|Length of treatment|Therapist's degree
+cth.68|Exploring the present and preferred scenarios|Forming, storming and norming|Joining, mapping and restructuring|Wanting, doing and evaluating
+cth.70|Gives the client time to reflect|Shows that the counselor disagrees|Fills the remaining session time|Discourages emotional expression
+cth.72|Unconscious conflicts|Present behavior|Automatic thoughts|Family boundaries
+cth.73|The self and relationships|Aggressive instincts|Observable behavior|Biological temperament
+cth.75|Release of pent-up emotion|Transfer of feelings to the therapist|Resistance to painful topics|Insight into a dream
+cth.76|Short-term and focused on relationships|Long-term and focused on dreams|Short-term and focused on thoughts|Long-term and focused on the family
+cth.77|Records his or her own behavior|Is observed by the therapist|Rates the quality of therapy|Reports on a partner's behavior
+res.0|Data this extreme occur 3% of the time if the null is true|The null hypothesis has a 3% chance of being true|The result has a 97% chance of being replicated|The effect accounts for 3% of the variance
+res.1|Independent-samples t-test|Paired-samples t-test|Chi-square test of independence|Pearson correlation
+res.6|Failing to reject a false null|Rejecting a true null|Rejecting a false null|Failing to reject a true null
+res.19|A testable prediction|A proven explanation|A summary of data|A measured outcome
+res.20|The outcome that is measured|The factor that is manipulated|The variable that is held constant|The variable that confuses results
+res.21|Resembles the population|Contains only volunteers|Includes equal numbers of each sex|Has at least 1,000 people
+res.22|Does not receive the manipulation|Receives a stronger manipulation|Is measured before the study only|Knows the hypothesis of the study
+res.23|Understand the risks and agree freely|Finish the study once they begin|Know the hypothesis beforehand|Give up their right to privacy
+res.24|Studying rare problems in depth|Showing cause and effect|Estimating how common a disorder is|Comparing two treatments
+res.26|An unmeasured variable explains the link|Two variables are measured with one tool|The sample drops out unevenly|The outcome is measured three times
+res.27|Unlikely to be due to chance|Large enough to matter in practice|Certain to be repeated|Free from sampling error
+res.29|Existing cases in a population|New cases in a period|Deaths among people with a disorder|People at risk for a disorder
+res.30|How disorders are spread in populations|How genes produce disorders|How treatments compare in trials|How one person changes over time
+res.31|Make groups equal at the start|Make the sample represent the population|Hide the hypothesis from participants|Raise the reliability of measures
+res.32|Participants and researchers are both unaware|Only the participants are unaware|Only the researchers are unaware|Two research teams collect the data
+res.33|Cues that hint at the expected behavior|Rules for assigning people to groups|Traits that make people volunteer|Requirements for informed consent
+res.34|Participants are treated after the study|Participants are given an inactive pill|Participants are given a rival therapy|Participants are never treated
+res.35|Contact without the active ingredient|Nothing until the study ends|A lower dose of the real therapy|The usual care in the community
+res.36|Removes and then restores a treatment|Compares two matched groups once|Starts treatment at different times|Follows one group for years
+res.37|Starts treatment at different times|Removes and then restores treatment|Compares treatment with a placebo|Measures behavior only at the end
+res.40|Adoptees resemble biological relatives more|Identical twins resemble each other more|Siblings raised together differ|Parents treat adopted children alike
+res.42|The study controls outside factors|The results apply to other settings|The measure gives stable scores|The sample matches the population

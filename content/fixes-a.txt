@@ -1,0 +1,238 @@
+pers.13|Observational learning|Classical conditioning|Negative reinforcement|Insight learning
+pers.32|Concern for the welfare of others|Need to win the approval of others|Fear of being judged by others|Drive to be superior to others
+pers.33|Dethroned when a sibling arrives|Pampered because they stay the baby|Competitive because they chase an older sibling|Most comfortable only in the company of adults
+pers.34|Moving away from people|Moving through people|Moving beyond people|Moving with people
+pers.35|Relationships with significant others|Conflicts among instinctual drives|A history of reinforcement|Inherited trait dimensions
+pers.36|Giving up independence to avoid isolation|Leaving one's culture to gain autonomy|Rebelling against parental authority|Using fantasy to avoid responsibility
+pers.37|Moments of intense joy, wonder and unity|Times when deficiency needs are finally met|Periods of effortless focus on a hard task|Sudden insights into repressed memories
+pers.38|Openness to experience and self-trust|Reliance on the approval of others|Strict control over emotional expression|Firm acceptance of parental values
+pers.39|Standards others set for giving approval|Needs that must be met before growth|Goals a client sets with the therapist|Rewards given for desired behavior
+pers.40|Motives can outlive their original source|Traits are fixed by early childhood|Behavior depends only on the situation|Habits disappear once rewards stop
+pers.44|Order and self-discipline|Trust and altruism|Warmth and assertiveness|Fantasy and aesthetics
+pers.48|Expectancy and reinforcement value|Drive strength and habit strength|Need and environmental press|Self-concept and ideal self
+pers.49|Thematic Apperception Test|Minnesota Multiphasic Personality Inventory|Rorschach Inkblot Test|Wechsler Adult Intelligence Scale
+pers.50|Environmental forces that act on needs|Inner tension that comes from unmet needs|Conflict between the id and the superego|Anxiety caused by unrealistic goals
+pers.51|Passivity after uncontrollable events|Avoidance after a single painful event|Dependence on a stronger partner|Withdrawal after a loss of reward
+pers.52|Full absorption in a well-matched challenge|A burst of joy after reaching a goal|A state of deep rest without demands|Persistent striving despite repeated failure
+pers.56|Built from Filipino culture and language|Adapted from tests normed in the West|Based mainly on laboratory experiments|Limited to the study of rural communities
+pers.57|Getting along smoothly with the group|Feeling a debt of gratitude to a helper|Feeling embarrassed in front of others|Sensing what another person feels
+assess.6|Build a confidence band around a score|Estimate how well a test predicts a criterion|Convert raw scores into percentile ranks|Compare the difficulty of two items
+assess.9|Estimate full-test reliability from split halves|Correct agreement between raters for chance|Estimate error around a predicted score|Convert raw scores into standard scores
+assess.10|Defensiveness about psychological problems|Random or careless responding|Exaggeration of symptoms|Naive claims of perfect virtue
+assess.12|High scorers with low scorers on an item|Men with women on an item|First testing with second testing|One test form with an equivalent form
+assess.13|Nonverbal reasoning|Verbal comprehension|Reading achievement|Vocational interest
+assess.17|Give a comparison group for scores|Prove that the test has construct validity|Remove measurement error from scores|Decide which items are the most difficult
+assess.18|Appropriateness of the norms|Lack of face validity|Low split-half reliability|Poor item difficulty
+assess.21|Scored at or above about 25% of the norm group|Answered about 25% of the items correctly|Scored above about 75% of the norm group|Scored 25 points below the average
+assess.24|WISC|WAIS|WPPSI|MMPI-2
+assess.27|Infant and toddler development|School-age reading achievement|Adolescent personality traits|Memory loss in older adults
+assess.29|Hamilton Rating Scale|Beck Depression Inventory|Zung Self-Rating Scale|Patient Health Questionnaire
+assess.31|Exaggeration or random responding|Denial of common human faults|Subtle defensiveness|A normal, valid profile
+assess.32|Unrealistic claims of virtue|Random responding|Exaggerated symptoms|Severe thought disorder
+assess.33|Inconsistent responding|Defensive responding|Symptom exaggeration|Slow responding
+assess.36|Self-Directed Search|Sixteen Personality Factor test|Thematic Apperception Test|Wechsler Adult Intelligence Scale
+assess.41|Cognitive flexibility|Verbal comprehension|Long-term memory|Visual-motor copying
+assess.42|Selective attention and inhibition|Verbal learning and recall|Spatial construction|Abstract verbal reasoning
+assess.43|Processing speed and set shifting|Verbal fluency and naming|Delayed recall of stories|Visual-motor copying
+assess.51|Agree with items regardless of content|Choose the most extreme options|Give answers that look favorable|Pick the middle option each time
+assess.54|Ability and the chance of a correct answer|Test length and test reliability|Raw scores and percentile ranks|Predictor scores and later performance
+assess.55|The score that separates classification groups|The average score of the norm group|The highest score that can be earned|The score expected by guessing alone
+assess.56|How common a condition is in a population|How many true cases a test detects|How many healthy people a test clears|How often two raters agree
+assess.58|Adds prediction beyond existing data|Looks relevant to test takers|Agrees with a similar measure|Gives the same score on retesting
+assess.59|Correlates with measures of the same construct|Shows low correlation with unrelated constructs|Predicts performance measured a year later|Gives the same results on two occasions
+assess.61|Expert review of how items sample the domain|Correlation of scores with a later criterion|Correlation of scores with a similar test|Agreement between two independent scorers
+assess.62|Appears to measure what it claims|Covers all parts of the domain|Predicts a later outcome|Gives consistent scores
+assess.64|Rater agreement corrected for chance|Consistency among the items of a test|Stability of scores over time|Equivalence of two test forms
+assess.65|Two equivalent versions of a test|One test given on two occasions|One test split into two halves|One test scored by two raters
+assess.68|Is consistent but misses the intended construct|Measures the construct but gives unstable scores|Has both stable scores and strong predictions|Has accurate scores for some groups only
+assess.69|High and low scorers do about equally well|Nearly everyone answers it correctly|High scorers do much better on it|It takes too long to answer
+assess.71|Find dimensions that underlie many items|Test differences among several group means|Predict one score from another score|Estimate the stability of scores over time
+assess.73|Solving new problems without prior learning|Using vocabulary and facts already learned|Understanding one's own and others' feelings|Doing simple tasks quickly and accurately
+assess.75|Statistical (actuarial) prediction|Unstructured clinical interview|Projective test interpretation|Consensus of experienced clinicians
+assess.76|Qualified persons, with proper authorization|The employer who paid for the testing|Any relative who asks for them|Colleagues who find the case interesting
+assess.77|Provide accommodations and report them|Use the standard procedure without comment|Skip the visual items and prorate silently|Replace the test with a projective drawing
+assess.78|Gathering information about the client|Assigning a label to a set of symptoms|Choosing the best available treatment|Estimating how the disorder will progress
+assess.80|Person, place, time and situation|Mood, affect and thought content|Memory, attention and language|Appearance, posture and eye contact
+assess.81|Items cover the whole domain|Scores predict later outcomes|Raters agree on the scores|The test looks relevant to takers
+assess.82|A criterion measured at the same time|A criterion measured months later|An unrelated construct|A second form of the same test
+assess.83|Relates to other measures as theory predicts|Looks reasonable to the people taking it|Gives the same score to the same person|Contains only items of moderate difficulty
+assess.84|Agreement between different scorers|Stability of scores over time|Consistency among the items|Equivalence of two test forms
+assess.85|Two different but equivalent versions|The same version on two occasions|Odd items against even items|The same answers scored twice
+assess.86|Improve both reliability and validity|Improve reliability but lower validity|Remove the need for norms|Make the items less difficult
+assess.87|Uses preset questions tied to criteria|Follows whatever topic the client raises|Asks clients to describe ambiguous pictures|Relies on the reports of family members
+assess.88|Their reliability and validity are often low|They take too little time to complete|They allow only true or false answers|They can be scored only by computer
+assess.89|Records his or her own behavior and its context|Is watched in a natural setting by a trained rater|Completes a checklist about a family member|Describes what is seen in ambiguous pictures
+assess.90|Detect deficits linked to brain damage|Predict success in a chosen occupation|Reveal unconscious conflicts|Classify personality disorders
+assess.93|Electrical activity of the brain|Blood flow in the brain|Sweat gland activity on the skin|Muscle tension in the face
+assess.94|Misinterpretation of symptoms|Loss of test standard scores|Automatic underdiagnosis|Lower internal consistency
+assess.96|More reliable diagnosis|Certain knowledge of causes|Guaranteed treatment response|Removal of social stigma
+assess.97|Stigma and self-fulfilling expectations|Weaker communication among clinicians|Less agreement about symptoms|Slower progress in research
+assess.98|Having two or more disorders at once|Having the same disorder more than once|Sharing a disorder with a family member|Having symptoms below the diagnostic cutoff
+abn.16|Functional neurological symptom disorder|Factitious disorder|Illness anxiety disorder|Somatic symptom disorder
+abn.18|Borderline personality disorder|Histrionic personality disorder|Dependent personality disorder|Cyclothymic disorder
+abn.19|Restricted, repetitive behavior|Inattention and hyperactivity|Deficits in adaptive skills|Motor and vocal tics
+abn.21|Well below age level despite targeted help|Low because of an uncorrected vision problem|Low because of poor schooling or absences|Low in line with overall intellectual disability
+abn.26|Social anxiety disorder|Agoraphobia|Panic disorder|Avoidant/restrictive food intake disorder
+abn.31|Severe neglect in early childhood|A chaotic divorce in adolescence|Overprotective parenting|Prenatal alcohol exposure
+abn.32|Overly familiar behavior with strangers|Rare comfort seeking when distressed|Refusal to speak in school|Excessive fear of leaving a parent
+abn.33|Traumatic or stressful events|Newly learned information|General world knowledge|Well-practiced motor skills
+abn.34|Feeling detached while knowing it is not real|Believing firmly that the world is staged|Switching between two or more identities|Forgetting important personal information
+abn.35|Excessive thoughts and worry about them|Proof that no medical cause exists|Deliberate production of the symptoms|A loss of voluntary motor function
+abn.38|No fear of weight gain or distorted body image|No significant weight loss or poor nutrition|No interference with daily functioning|No avoidance of particular foods
+abn.39|Regular compensatory behavior|A sense of loss of control|Marked distress about eating|Recurrent episodes of overeating
+abn.40|Repeated voiding of urine after age 5|Repeated passing of feces after age 4|Repeated regurgitation of food|Repeated eating of nonfood substances
+abn.43|Distress from gender incongruence|Any behavior outside gender roles|Sexual arousal from cross-dressing|Uncertainty about sexual orientation
+abn.45|Serious violations of rules|Frequent loss of temper|Persistent irritable mood|Blaming others for mistakes
+abn.46|Outbursts out of proportion to the trigger|Planned aggression to gain something|A persistent angry mood between outbursts|Repeated fire setting for relief
+abn.47|Confusion, tremor and hallucinations|Exhaustion, hunger and vivid dreams|Pinpoint pupils and slowed breathing|Euphoria, red eyes and hunger
+abn.49|Sudden onset and fluctuating attention|Slow onset and a steady decline|Clear attention with poor memory|Loss of language before memory
+abn.50|Learning and recent memory|Speech and reading|Balance and walking|Early childhood memories
+abn.53|Dramatic, emotional or erratic|Odd or eccentric|Anxious or fearful|Passive or compliant
+abn.61|Obsessive-compulsive personality disorder|Obsessive-compulsive disorder|Avoidant personality disorder|Generalized anxiety disorder
+abn.62|A vulnerability combined with stress|A single dominant gene|Faulty learning in early childhood|Conflict between id and superego
+abn.63|Excess dopamine activity adds to positive symptoms|Low dopamine activity adds to positive symptoms|Excess serotonin causes the negative symptoms|Low norepinephrine causes disorganized speech
+abn.67|Severe temper outbursts with constant irritability|Distinct periods of elated mood and little sleep|Spiteful behavior and arguing with adults|Aggression toward people and animals
+abn.68|Onset and remission at set times of year|Worse mood in the morning than at night|Onset within four weeks of childbirth|Mood that lifts briefly after good news
+abn.71|Re-experiencing|Avoidance|Hyperarousal|Negative mood
+abn.72|Hyperarousal|Avoidance|Re-experiencing|Dissociation
+abn.73|Depersonalization or derealization|Flashbacks or nightmares|Amnesia or fugue|Numbing or detachment from others
+abn.74|An overactive amygdala and smaller hippocampus|An underactive amygdala and larger hippocampus|Enlarged ventricles and low frontal activity|Plaques and tangles in the cortex
+abn.76|Trauma-focused exposure therapy|Single-session debriefing|Aversion therapy|Dream interpretation
+abn.77|Use coping skills to manage stress|Relive the trauma in full detail|Suppress thoughts about the trauma|Avoid all reminders of the trauma
+abn.79|Tense their muscles to raise blood pressure|Relax their muscles to lower blood pressure|Breathe quickly to raise oxygen levels|Look away until the fear passes
+abn.80|Some fears are learned more easily than others|Any object can become a phobia equally well|Phobias need several painful experiences|Fears of modern dangers are the most common
+abn.81|Negatively reinforced by relief|Positively reinforced by praise|Punished by the fear itself|Extinguished by repetition
+abn.82|Expect harsh judgment from others|Misread body signals as danger|Overestimate their responsibility for harm|Worry about many everyday matters
+abn.84|A short surge of intense fear|A long period of moderate worry|A fear tied to one object|A steady state of alertness
+abn.85|A month or more of worry about more attacks|At least one attack in a feared situation|Attacks caused by caffeine or medication|Attacks that occur only in crowds
+abn.86|Catastrophic reading of body sensations|Fear of negative evaluation by others|Belief that thoughts can cause harm|Chronic worry about everyday problems
+abn.87|Body sensations become cues for panic|Crowded places become cues for panic|Panic fades when sensations are ignored|Panic is learned by watching a parent
+abn.88|Bringing on feared sensations safely|Avoiding exercise and caffeine for life|Taking a benzodiazepine before each outing|Keeping a diary of dreams
+abn.91|Shyness and withdrawal from new situations|Acting without thinking of consequences|Defiance toward parents and teachers|Inattention during structured tasks
+abn.92|Intrusive, unwanted thoughts or urges|Repeated acts done to reduce distress|Fixed false beliefs|Voices that comment on behavior
+abn.93|Contamination and doubt|Grandeur and special powers|Being followed or spied on|Loss and worthlessness
+abn.94|Striatum and thalamus|Hippocampus and amygdala|Cerebellum and pons|Occipital and parietal lobes
+abn.96|Exposure and response prevention|Applied muscle tension|Interpersonal therapy|Thought suppression
+abn.97|Control all of their thoughts|Predict other people's actions|Sense danger in their own body|Please everyone they meet
+abn.98|Trichotillomania|Excoriation disorder|Body dysmorphic disorder|Stereotypic movement disorder
+abn.100|Excessive thoughts or worry about the symptoms|Proof that the symptoms are being faked|No possible medical cause for the symptoms|Loss of movement or sensation
+abn.102|Lost motor or sensory function without disease|Faked symptoms for an outside reward|Worry about illness with few symptoms|Many painful symptoms with constant worry
+abn.103|Changing beliefs about health and illness|Repeated testing to give reassurance|Confronting the person for faking|Total rest until the symptoms pass
+abn.104|Causes illness in another person for attention|Fakes illness in himself to avoid work|Fears that a child will become ill|Copies the symptoms of a sick relative
+abn.105|Severe childhood abuse|A manic episode|Head injury in adulthood|Long-term alcohol use
+abn.106|Integrate the identities into one|Remove the identities with medication|Choose the strongest identity to keep|Prevent any discussion of the trauma
+abn.108|Trip away from home with loss of identity|Loss of voluntary movement in the legs|Sense that the surroundings are unreal|Switch between two distinct identities
+abn.109|Detached from their own body or thoughts|That the outside world is unreal|That another identity has taken over|That important memories are missing
+abn.110|Talking cure|Empty chair technique|Token economy|Miracle question
+abn.111|Suggestion by therapists may shape symptoms|Brain injury explains most of the cases|The disorder appears only in men|Medication side effects imitate the symptoms
+abn.113|1 week|4 days|2 weeks|1 month
+abn.114|Bipolar I needs mania; bipolar II needs hypomania|Bipolar I needs depression; bipolar II does not|Bipolar I is chronic; bipolar II is seasonal|Bipolar I begins earlier than bipolar II
+abn.115|Mild highs and lows for at least 2 years|One full manic episode in a lifetime|Depressed mood on most days for 2 years|Four or more mood episodes in one year
+abn.118|Depression with seasonal pattern|Depression with psychotic features|Rapid cycling bipolar disorder|Persistent depressive disorder
+abn.119|Peaks in the week before menses|Begins within 4 weeks of childbirth|Stays constant through the month|Begins after menopause
+abn.120|Serotonin, norepinephrine and dopamine|Acetylcholine, glutamate and GABA|Endorphins, oxytocin and melatonin|Histamine, glycine and cortisol
+abn.121|HPA axis|Visual cortex|Cerebellum|Motor cortex
+abn.122|Prefrontal cortex and hippocampus|Cerebellum and medulla|Occipital and temporal poles|Motor cortex and basal ganglia
+abn.124|Passively going over one's distress|Actively planning how to fix a problem|Pushing distressing thoughts away|Blaming others for one's distress
+abn.125|Excessive reassurance seeking|Faulty reward learning|Negative automatic thoughts|Loss of control over events
+abn.126|More rumination and interpersonal stress|Higher rates of substance use|Greater reluctance to seek help|Lower awareness of emotions
+abn.127|People born in different periods differ in risk|People who live together share the same risk|Risk rises steadily with each year of age|Risk changes when a study is repeated
+abn.130|Severe, treatment-resistant depression|Mild depression after a loss|Generalized anxiety disorder|Persistent insomnia
+abn.131|Schedules rewarding activities|Challenges negative thoughts|Explores early relationships|Regulates sleep and light exposure
+abn.132|Current relationship problems|Automatic negative thoughts|Unconscious childhood conflicts|Lack of rewarding activities
+abn.133|Keep regular daily routines|Challenge grandiose thoughts|Expose themselves to feared situations|Reduce criticism within the family
+abn.134|About equally effective|Clearly better when medicine is used alone|Effective only when they are combined|Less effective than no treatment
+abn.136|Self-harm without intent to die|Self-harm with some intent to die|Thoughts of death without a plan|Risky behavior to seek excitement
+abn.137|Women attempt more; men die more|Men attempt more; women die more|Women attempt and die more|Men attempt and die more
+abn.138|Hopelessness and substance abuse|Perfectionism and high achievement|Shyness and a small social circle|Older age in women
+abn.139|Suicides that bunch in time or place|Repeated attempts by the same person|Suicides within one biological family|A pact between two people
+abn.140|Weak ties to society|Excessive loyalty to a group|Sudden social or economic change|Overly strict regulation
+abn.141|Distress tolerance and emotion regulation|Interpretation of repressed conflicts|Regular sleep and daily rhythms|Relaxation paired with feared images
+abn.142|Proven suicide prevention strategy|Risk factor for later attempts|Treatment for underlying depression|Step used only after an attempt
+abn.145|Auditory|Visual|Tactile|Olfactory
+abn.147|Loss of goal-directed motivation|Reduced amount of speech|Loss of interest in other people|Reduced emotional expression
+abn.148|Milder signs before the acute episode|Mild signs that remain after the acute episode|Movement problems caused by medication|Mood symptoms that occur with psychosis
+abn.152|Delusions for at least 1 month|Psychotic symptoms for less than 1 month|Psychotic symptoms for 1 to 6 months|Delusions only during mood episodes
+abn.153|Schizophrenia symptoms and mood episodes|Delusions and obsessive rituals|Social withdrawal and odd beliefs|Hallucinations and memory loss
+abn.154|First-generation antipsychotics|Selective serotonin reuptake inhibitors|Mood stabilizers|Benzodiazepines
+abn.155|Cause fewer movement side effects|Cause no weight gain|Work within a few hours|Remove the risk of relapse
+abn.156|Overactive dopamine systems|Underactive serotonin systems|Excess GABA activity|Low acetylcholine activity
+abn.157|Enlarged ventricles|An enlarged hippocampus|Plaques and tangles|An enlarged prefrontal cortex
+abn.158|The illness lowers a person's social status|Poverty and stress bring on the illness|City life brings on the illness|Migration brings on the illness
+abn.159|Criticism, hostility and overinvolvement|Open sharing of positive feelings|Emotional distance and low contact|Mixed messages with double meanings
+abn.160|Medication with family education|Medication with full bed rest|Insight-oriented therapy alone|Early withdrawal of medication
+abn.161|Differ in content but share a similar form|Differ in form but share similar content|Appear mainly in Western countries|Cannot be diagnosed across cultures
+abn.162|Is inflexible and pervasive|Comes in distinct episodes|Begins in middle adulthood|Appears only under stress
+abn.163|Categorical, with a dimensional alternative|Dimensional, with a categorical alternative|Based on a separate Axis II|Based on the Big Five traits
+abn.165|Suspects others of harmful motives|Prefers to be alone|Holds odd or magical beliefs|Fears criticism and rejection
+abn.166|Self-image, mood and relationships|Attention, memory and planning|Beliefs, perception and speech|Trust, warmth and generosity
+abn.167|DBT and mentalization-based therapy|Aversion therapy and flooding|Stimulants and parent training|Light therapy and sleep restriction
+abn.168|Strong amygdala reactivity|An enlarged hippocampus|Excess prefrontal control|Enlarged ventricles
+abn.171|Lacks true obsessions and compulsions|Includes time-consuming rituals|Is experienced as unwanted|Responds best to response prevention
+abn.173|A set of traits that overlaps with antisocial PD|A formal DSM-5-TR diagnosis in Cluster B|A type of psychosis with violent behavior|Another name for conduct disorder
+abn.175|Stimulants plus behavior therapy|Antipsychotics plus family therapy|Benzodiazepines plus relaxation|SSRIs plus exposure
+abn.176|Language before age 6|Male sex|Late diagnosis|Strong interest in objects
+abn.178|Metabolic causes|Chromosomal causes|Infectious causes|Environmental toxins
+abn.180|Reading, writing or math|Speech sounds and fluency|Attention and activity level|Balance and coordination
+abn.182|Trouble with the social use of language|Trouble producing speech sounds|Repeated sounds and blocked words|Refusal to speak in some settings
+abn.183|Several motor tics and one or more vocal tics|One or more motor tics without vocal tics|Vocal tics without motor tics|Tics of any kind for less than a year
+abn.184|Motor skills|Speech sounds|Attention|Social language
+abn.185|Language, movement and recognition|Memory, attention and planning|Mood, sleep and appetite|Vision, hearing and touch
+abn.186|Plaques and tangles|Lewy bodies|Multiple small strokes|Loss of dopamine cells
+abn.188|Reduced blood flow to the brain|Buildup of beta-amyloid|Abnormal prion proteins|Loss of dopamine cells
+abn.189|Independence in daily activities|Age when symptoms began|Type of brain disease|Speed of the decline
+abn.190|Sudden and often reversible|Gradual and permanent|Gradual but reversible|Sudden and permanent
+abn.193|Does not include serious violation of rights|Occurs only in the home|Begins after age 15|Includes cruelty to animals
+abn.195|Fasting or excessive exercise|Bingeing and purging|Laxatives and diuretics|Chewing and spitting food
+abn.198|Adolescents with anorexia nervosa|Adults with binge-eating disorder|Adults with bulimia nervosa|Children with pica
+abn.200|Night eating syndrome|Binge-eating disorder|Bulimia nervosa|Rumination disorder
+abn.203|Trouble getting or keeping an erection|Ejaculation sooner than desired|Marked delay in ejaculation|Persistent lack of sexual thoughts
+abn.205|Delay or absence of orgasm|Reduced interest in sex|Pain during penetration|Fear of sexual contact
+abn.206|Pain or fear with penetration|Reduced arousal with any partner|Delay or absence of orgasm|Distress about assigned gender
+abn.208|Shift attention from performance to pleasure|Teach partners to delay ejaculation|Pair arousal with an unpleasant smell|Reduce sexual drive with medication
+abn.209|Illness and drug side effects|Fear of intimacy|Performance anxiety|Conflict with a partner
+abn.210|Distress, impairment or harm to others|Any sexual interest that is unusual|Interests kept secret from a partner|Fantasies that began in childhood
+abn.213|Objects or nongenital body parts|Watching unsuspecting people|Exposing oneself to strangers|Being humiliated or bound
+abn.214|Being hurt or humiliated|Hurting or humiliating others|Watching unsuspecting people|Rubbing against strangers
+abn.215|Reducing drive and building coping skills|Interpreting dreams about the behavior|Increasing exposure to the arousing object|Stimulants and social skills training
+abn.216|Is distressed by gender incongruence|Prefers clothing of another gender|Is attracted to the same gender|Is aroused by cross-dressing
+abn.217|Needing more for the same effect|Feeling ill after stopping|Craving after seeing a cue|Using despite harm
+abn.218|Alcohol and benzodiazepines|Cocaine and amphetamines|LSD and PCP|Nicotine and caffeine
+abn.220|Exhaustion and depression|Tremor and seizures|Runny nose and muscle aches|Euphoria and alertness
+abn.221|Heroin and morphine|Cocaine and nicotine|LSD and psilocybin|Diazepam and alcohol
+abn.222|Easing withdrawal and craving|Causing nausea when heroin is used|Speeding up withdrawal|Raising dopamine levels sharply
+abn.223|Perceptual distortions|Deep sedation|Increased alertness|Slowed breathing
+abn.225|Can cause permanent brain damage|Cause lifelong tolerance after one use|Are the most common cause of delirium tremens|Produce the strongest withdrawal
+abn.228|Guilt after a lapse that leads to relapse|Sudden craving after seeing a cue|Illness after mixing alcohol and medicine|Relief after a period without use
+abn.229|A style that draws out the client's own reasons|A style that confronts denial directly|A program that gives prizes for abstinence|A group that follows twelve steps
+abn.230|Aims to reduce damage from use|Requires complete abstinence|Pairs the drug with illness|Rewards clean drug tests
+abn.231|An addictive disorder|An impulse-control disorder|An obsessive-compulsive disorder|A personality disorder
+abn.232|Uncontrollable, unpredictable and long|Sudden, brief and intense|Social, physical and financial|Minor, frequent and expected
+abn.233|Wear on the body from chronic stress|The first alarm reaction to a threat|A person's inborn resistance to stress|Recovery after stress has ended
+abn.235|Stimulus control and sleep restriction|Regular naps and early bedtime|Dream rehearsal and hypnosis|Bright light at bedtime
+abn.236|Cataplexy|Sleepwalking|Leg movements|Loud snoring
+abn.237|CPAP|Light therapy|Clonazepam|Stimulant medication
+abn.238|Non-REM sleep|REM sleep|The moment of waking|Light daytime naps
+abn.240|An urge to move the legs in the evening|Sudden loss of muscle tone|Acting out dreams during sleep|Pauses in breathing during sleep
+abn.242|A culture's own norms define what is normal|Normal behavior is the same in every culture|Biology alone defines what is normal|Statistics alone define what is normal
+abn.244|Classifying mental disorders|Founding the first laboratory|Treating hysteria with hypnosis|Reforming mental hospitals
+abn.245|A mental disorder can have a physical cause|Mental disorders come from social stress|Hypnosis can produce symptoms|Mental disorders run in families
+abn.247|Kindness and dignity|Early surgery|Free association|Strict confinement
+abn.248|Moving patients to community care|Moving patients to larger hospitals|Closing outpatient clinics|Giving patients legal guardians
+abn.249|Coordinate care and control cost|Train more psychiatrists|Fund research on new drugs|Protect the rights of inpatients
+abn.251|Combines biology, mind and social context|Ranks biology above social context|Explains disorders through learning|Treats each disorder as a brain disease
+abn.252|Experience changes how genes are expressed|Experience rewrites the DNA sequence|Genes pass from parent to child|Twins differ in their DNA
+abn.253|Involves many genes with small effects|Comes from one dominant gene|Comes from an extra chromosome|Appears only when both parents carry it
+abn.254|A neuron takes back its neurotransmitter|An enzyme breaks down the neurotransmitter|A neurotransmitter binds to a receptor|A neuron releases its neurotransmitter
+abn.255|Hallucinations and delusions|Sad mood and guilt|Worry and muscle tension|Inattention and restlessness
+abn.257|Rare and used for severe cases|A routine step for depression|Replaced fully by lithium|Used mainly for children
+abn.259|Its consequences|The pairing of stimuli|Inner conflicts|Imitation of models
+abn.260|Watching other people|Trial and error|Pairing two stimuli|Sudden insight
+abn.261|Reach their full potential|Gain insight into drives|Change faulty thoughts|Alter reinforcement
+abn.262|A sign of trouble in the family system|A sign of an unresolved inner conflict|A learned habit of the individual|A result of inherited traits
+abn.263|Mindfulness and acceptance|Hypnosis and suggestion|Free association|Medication
+abn.265|Reducing the impact of a disorder|Finding a disorder at an early stage|Keeping a disorder from starting|Informing the public about a disorder
+abn.266|In controlled research|In everyday clinics|Across cultures|Over the long term
+abn.267|A good therapeutic relationship|The use of homework|Insight into childhood|A fixed number of sessions
+abn.268|Is preferred by some but not essential|Is required for a good outcome|Usually harms the outcome|Matters only with children
+abn.269|A vulnerability meets stressful events|Stress is strong enough by itself|One faulty gene is inherited|Harmful habits are reinforced
