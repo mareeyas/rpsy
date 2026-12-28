@@ -35,6 +35,7 @@ class RoomCore{
     if(m.t==='ping'){p.seen=this.now();return this.send(p,{t:'pong'})}
     if(m.t==='hi'){const b={};if(m.bank&&typeof m.bank==='object')for(const id of Object.keys(m.bank).slice(0,20))if(/^[a-z]{2,10}$/.test(id)&&Number.isInteger(m.bank[id])&&m.bank[id]>=0&&m.bank[id]<5000)b[id]=m.bank[id];p.bank=b;p.seen=this.now();return this.all(this.view())}
     if(m.t==='leave'){if(this.status==='play'&&!p.wait){p.left=true;p.conn=null;this.pickHost();this.all(this.view());this.settle()}else{this.players.delete(uid);p.conn=null;this.pickHost();this.all(this.view())}try{conn.close('left')}catch(e){}return this.onChange()}
+    if(m.t==='say'){const t=this.now();if(!Number.isInteger(m.i)||m.i<0||m.i>5||t-(p.said||-1e9)<1200)return;p.said=t;return this.all({t:'say',uid:p.uid,i:m.i})}
     if(m.t==='start')return this.begin(p,m);
     if(m.t==='ans')return this.answer(p,m)}
   begin(p,m){if(p.uid!==this.host||this.status==='play')return;

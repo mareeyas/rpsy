@@ -4,16 +4,20 @@ Study game for the Philippine psychologist (RPsy) board exam: 779 questions, 31 
 
 | File | What it holds |
 | --- | --- |
-| `data.js`, `book-data.js` | Questions and flashcards. Progress is saved by position, so only add new ones at the end |
-| `fix-options.js` | Evened-out answer choices, made from `content/` |
-| `learn-a.js`, `learn-b.js` | Lessons and their questions |
-| `cast.js` | Icons, psychologists, monsters and the stage |
-| `app.js`, `journey.js`, `online.js` | Study modes, story, accounts and battles |
-| `room-core.js` | Battle rules, shared by the server and practice matches |
+| `data/data.js`, `data/book-data.js` | Questions and flashcards. Progress is saved by position, so only add new ones at the end |
+| `data/learn-a.js`, `data/learn-b.js` | Lessons and their questions |
+| `data/fix-options.js` | Answer choices of similar length and difficulty. Do not edit: change `content/fixes-*.txt`, then run `node tools/fix-options.js` |
+| `js/core.js` | Saved progress, XP, sound, dialogs and moving between screens |
+| `js/cast.js` | Icons, psychologists, monsters and the picture stage |
+| `js/arena.js` | Battle atmosphere: weather, sound, camera, hits and what monsters say |
+| `js/home.js`, `js/learn.js`, `js/play.js`, `js/profile.js` | One file for each group of screens |
+| `js/journey.js`, `js/online.js` | Story, accounts and battles with friends |
+| `js/room-core.js` | Battle rules, shared by the server and practice matches |
+| `css/app.css` | All styles |
 | `art/` | Pictures, rebuilt with `tools/art/build.sh` |
 | `preview.html` | Same app for a private preview page, with accounts off (not deployed) |
 
-Test the battle rules with `node tests/room.test.js`.
+Test the battle rules with `node tests/room.test.js` and the answer choices with `node tests/bank.test.js`.
 
 ## Deploy the online features (Cloudflare)
 

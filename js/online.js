@@ -95,10 +95,11 @@ function netView(){if(V==='lobby')lobby();else if(V==='battle')dropBanner();else
 function wake(){if(BT&&!BT.local&&BT.dropped&&!BT.conn){BT.tries=0;connect()}}
 function leave(){SS.del('rpsy_room');const b=BT;if(!b)return;clearInterval(b.tm);clearInterval(b.hb);clearTimeout(b.rt);if(b.local){b.local.end()}else{const w=b.ws;b.ws=null;if(w){try{w.readyState===1&&w.send('{"t":"leave"}')}catch(e){}try{w.close()}catch(e){}}}BT=null}
 /* a full battle on this device against computer players, using the same room rules as the server */
+const SAYS=['Good luck','Nice one','Too easy','That was close','Wait, what?','Rematch?'];
 function practice(n){leave();if(!S.hero){S.hero='freud';save()}const b=BT=fresh('');const ts=new Set(),after=(f,ms)=>{const t=setTimeout(()=>{ts.delete(t);if(BT===b)f()},ms);ts.add(t);return t},room=new RoomCore({after,cancel:t=>clearTimeout(t)});
   const me={send:m=>{const c=JSON.parse(JSON.stringify(m));after(()=>onMsg(c),0)},close(){}};b.local={room,me,end(){room.stop();ts.forEach(clearTimeout);ts.clear()}};
   room.join(1,(user()&&user().name)||'You',S.hero,me);room.message(1,me,{t:'hi',bank:bankOf()});
-  shuf(R3.ROSTER.filter(x=>x.id!==S.hero)).slice(0,n).forEach((h,i)=>{const uid=10+i,skill=.45+Math.random()*.3,c={close(){},send:m=>{if(m.t==='q')after(()=>room.message(uid,c,{t:'ans',k:m.k,ok:Math.random()<skill,ms:20000}),Math.max(0,m.at-Date.now())+2500+Math.random()*6000)}};room.join(uid,h.n.split(' ').at(-1)+' bot',h.id,c);room.message(uid,c,{t:'hi',bank:bankOf()})});
+  shuf(R3.ROSTER.filter(x=>x.id!==S.hero)).slice(0,n).forEach((h,i)=>{const uid=10+i,skill=.45+Math.random()*.3,c={close(){},send:m=>{if(m.t==='ev'&&m.uid===uid&&Math.random()<.22)after(()=>room.message(uid,c,{t:'say',i:m.ok?(Math.random()<.5?2:3):4}),700);if(m.t==='q')after(()=>room.message(uid,c,{t:'ans',k:m.k,ok:Math.random()<skill,ms:20000}),Math.max(0,m.at-Date.now())+2500+Math.random()*6000)}};room.join(uid,h.n.split(' ').at(-1)+' bot',h.id,c);room.message(uid,c,{t:'hi',bank:bankOf()})});
   go('lobby')}
 function onMsg(m){if(!BT)return;if(m.sn){const o=Date.now()-m.sn;if(BT.off===null||o<BT.off)BT.off=o}
   if(m.t==='hello'){BT.you=m.you;BT.tries=0;const was=BT.dropped;BT.dropped=0;if(was){toast('You are connected again.','check');netView()}}
@@ -107,10 +108,11 @@ function onMsg(m){if(!BT)return;if(m.sn){const o=Date.now()-m.sn;if(BT.off===nul
   else if(m.t==='err'){BT.over=1;toast(m.m,'warn');leave();go('vs')}
   else if(m.t==='bye'){BT.over=1;toast(m.m,'warn');leave();go('vs')}
   else if(m.t==='err2')toast(m.m,'warn');
-  else if(m.t==='start'){BT.qs=m.qs;BT.status='play';BT.end=null;if(!m.resume){BT.koSaid=0;BT.k=-1;BT.nx=null}if(V!=='battle')go('battle')}
-  else if(m.t==='q'){const same=m.resume&&m.k===BT.k&&BT.my!==undefined;BT.k=m.k;BT.dur=m.dur;BT.at=m.at+BT.off;BT.nx=null;if(!same){BT.my=m.a?-1:undefined;BT.timed=false;BT.answered=new Set();BT.fresh=Date.now()+(m.resume?0:1600);closePop();if(V!=='battle')go('battle');else showQ()}else if(V!=='battle')go('battle')}
+  else if(m.t==='start'){BT.qs=m.qs;BT.status='play';BT.end=null;if(!m.resume){BT.koSaid=0;BT.run=new Map();BT.mark=new Map();BT.k=-1;BT.nx=null}if(V!=='battle')go('battle')}
+  else if(m.t==='q'){const same=m.resume&&m.k===BT.k&&BT.my!==undefined;BT.k=m.k;BT.dur=m.dur;BT.at=m.at+BT.off;BT.nx=null;if(!same){BT.my=m.a?-1:undefined;BT.timed=false;BT.answered=new Set();BT.mark=new Map();BT.cd=0;BT.fresh=Date.now()+(m.resume?0:1600);closePop();if(V!=='battle')go('battle');else showQ()}else if(V!=='battle')go('battle')}
   else if(m.t==='nx'){BT.nx={at:Date.now()+m.in,last:m.last,k:m.k,len:m.in}}
   else if(m.t==='ev')onEv(m);
+  else if(m.t==='say'){const s=SAYS[m.i];if(s&&V==='battle'&&ST){Arena.bubble(ST.figOf(m.uid),s,2200);Arena.lock()}}
   else if(m.t==='end'){BT.end=m.ranking;BT.tally=m.tally||BT.tally;BT.rounds=m.rounds||BT.rounds;BT.status='done';finishBattle()}}
 const names=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l.at(-1);
 const tallyHtml=()=>{const t=BT.tally||[];if(!t.length)return'';const top=t[0].wins>0?t[0].wins:-1;
@@ -138,15 +140,19 @@ function lobby(){if(!BT)return go('vs');
   $('#lt').innerHTML=tallyHtml();const sel=document.activeElement&&document.activeElement.id==='lq';if(!sel||BT.dropped||BT.room==='play'){$('#la').innerHTML=actions();bindActions()}else{const b=$('#lst'),few=BT.players.filter(p=>p.on).length<2;if(b){b.disabled=few;b.textContent=few?'Waiting for another player':BT.rounds?'Start the next battle':'Start the battle'}}}
 VIEWS.lobby=lobby;
 VIEWS.battle=function(){if(!BT)return go('vs');
-  $('#app').innerHTML=`<div class="fit"><div class="qtop"><button class="ib" id="vx" aria-label="Leave the battle">${ic('close')}</button><div class="vtb" id="vtb"><i></i></div><span class="chip" id="vk">Get ready</span></div><div class="stage bat" id="st"></div><div class="vb" id="vb"></div><div id="vdrop"></div><div class="qbody vwrap"><div id="vq" class="veil vqf"></div><div id="vcd" class="vcd"></div></div></div>`;
-  mount($('#st'),{mode:'battle',hero:S.hero||'freud',bg:'room'});const opp=BT.players.find(p=>p.uid!==BT.you);if(ST&&ST.setRival)ST.setRival(heroOf(opp));
+  $('#app').innerHTML=`<div class="fit arena duel"><div class="qtop"><button class="ib" id="vx" aria-label="Leave the battle">${ic('close')}</button><div class="vtb" id="vtb"><i></i></div><span class="chip" id="vk">Get ready</span></div><div class="stage bat" id="st"><div class="says" id="sy"><button class="sayb" id="syb" aria-expanded="false" aria-controls="syl">React</button><div id="syl" hidden>${SAYS.map((t,i)=>`<button data-say="${i}">${t}</button>`).join('')}</div></div></div><div class="vb" id="vb"></div><div id="vdrop"></div><div class="qbody vwrap"><div id="vq" class="veil vqf"></div><div id="vcd" class="vcd"></div></div></div>`;
+  const where=BT.qs&&BT.qs[0]&&SUBIC[BT.qs[0][0]]?BT.qs[0][0]:'room';BT.place=where;mount($('#st'),{mode:'battle',hero:S.hero||'freud',bg:where});if(ST)Arena.enter($('#st'),{place:where});
+  const sy=$('#syb'),sl=$('#syl'),open=o=>{sl.hidden=!o;sy.setAttribute('aria-expanded',o)};sy.onclick=()=>open(sl.hidden);$$('[data-say]').forEach(b=>b.onclick=()=>{send({t:'say',i:+b.dataset.say});open(false)});
   $('#vx').onclick=()=>ask({t:'Leave this battle?',m:'The others will keep playing and you will lose this round.',yes:'Leave',no:'Stay'},()=>{leave();go('vs')});board();if(BT.k>=0)showQ();if(BT.dropped)dropBanner()};
 function dropBanner(){const d=$('#vdrop');if(!d||!BT)return;if(!BT.dropped){d.innerHTML='';return}d.innerHTML=BT.dropped===2?'<div class="note bad">Connection lost. <button class="btn pri" id="vrj">Rejoin</button></div>':'<div class="note bad">Connection lost. Trying again…</div>';if($('#vrj'))$('#vrj').onclick=()=>{BT.tries=0;BT.dropped=1;connect();dropBanner()}}
-function board(){const b=$('#vb');if(!b||!BT)return;b.innerHTML=BT.players.filter(p=>!p.wait).map(p=>`<div class="vp ${p.uid===BT.you?'me':''} ${p.hp<=0||p.left?'ko':''} ${p.on?'':'off'}" data-u="${p.uid}">${av(heroOf(p))}<div><b>${esc(p.name)}</b><span class="hp"><i style="width:${Math.max(0,p.hp)}%"></i></span></div><em>${p.score}</em></div>`).join('')}
+/* who is still standing, on the stage */
+function seats(){if(!ST||!ST.setTeam||!BT)return;const L=BT.players.filter(p=>!p.wait),out=p=>p.hp<=0||p.left||!p.on;ST.setTeam(L.filter(p=>p.uid!==BT.you).slice(0,3).map(p=>({uid:p.uid,hero:heroOf(p)})));L.forEach(p=>p.uid===BT.you?ST.meOut(p.hp<=0):ST.teamOut(p.uid,out(p)));
+  const me=L.find(p=>p.uid===BT.you);Arena.danger(me&&me.hp>0&&me.hp<=36&&BT.status==='play')}
+function board(){seats();const b=$('#vb');if(!b||!BT)return;const mk=BT.mark||new Map();b.innerHTML=BT.players.filter(p=>!p.wait).map(p=>`<div class="vp ${p.uid===BT.you?'me':''} ${p.hp<=0||p.left?'ko':''} ${p.on?'':'off'} ${p.hp>0&&p.hp<=36?'weak':''}" data-u="${p.uid}">${av(heroOf(p))}<div><b>${esc(p.name)}</b><span class="hp"><i style="width:${Math.max(0,p.hp)}%"></i></span></div><em>${p.score}</em>${mk.has(p.uid)?`<span class="mk ${mk.get(p.uid)?'ok':'no'}" aria-label="${mk.get(p.uid)?'Answered correctly':'Answered wrong'}">${ic(mk.get(p.uid)?'check':'cross')}</span>`:''}</div>`).join('')}
 function showQ(){if(V!=='battle'||!BT||BT.k<0||!BT.qs)return;const it=BT.qs[BT.k],s=it&&sub(it[0]),q=s&&s.q[it[1]];
   if(!q){send({t:'ans',k:BT.k,ok:false,ms:20000});$('#vq').innerHTML='<p class="center">This question needs a newer version of the app. Reload after this battle.</p>';return}
   BT.order=shuf([0,1,2,3]);const me=BT.players.find(p=>p.uid===BT.you),ko=me&&me.hp<=0;
-  $('#vk').textContent=(BT.k+1)+' of '+BT.qs.length;
+  board();Arena.think(false);$('#vk').textContent=(BT.k+1)+' of '+BT.qs.length;if(BT.k>0&&BT.k===BT.qs.length-1)Arena.call('Last question','Make it count');
   $('#vq').className='veil vqf';$('#vq').innerHTML=`<div class="qmeta"><span class="tag">${esc(short(s))}</span></div><h2 class="qq">${esc(q.q)}</h2><div id="ops">${BT.order.map((j,i)=>`<button class="opt" data-j="${j}"><span class="lt">${'ABCD'[i]}</span><span>${esc(q.o[j])}</span></button>`).join('')}</div><div id="vex" class="vstat"></div>`;
   $$('#ops .opt').forEach(b=>b.onclick=()=>pick(+b.dataset.j));
   if(ko){$('#vex').innerHTML='<div class="note bad">You were knocked out. Watch until the battle ends.</div>';$$('#ops .opt').forEach(b=>b.disabled=true)}
@@ -159,9 +165,10 @@ function stat(){const ex=$('#vex');if(!ex||!BT)return;const now=Date.now();let h
   if(h!==BT.lastStat){BT.lastStat=h;const keep=ex.querySelector('.exp,.note');ex.innerHTML=(keep?keep.outerHTML:'')+h}
   const nb=ex.querySelector('.nb i');if(nb&&BT.nx)nb.style.width=(100-100*Math.max(0,BT.nx.at-now)/Math.max(BT.nx.len,1))+'%'}
 function tick(){if(!BT||V!=='battle'){BT&&clearInterval(BT.tm);return}const now=Date.now(),rem=BT.at-now,vq=$('#vq'),cd=$('#vcd');if(!vq)return;
-  if(rem>0){cd.textContent=Math.ceil(rem/1000);return}
-  if(vq.classList.contains('veil')){vq.classList.remove('veil');vq.classList.add('qin');cd.textContent=''}
-  const left=Math.max(0,BT.dur-(now-BT.at)),bar=$('#vtb i');if(bar){bar.style.width=100*left/BT.dur+'%';bar.classList.toggle('low',left<5000)}
+  if(rem>0){const n=Math.ceil(rem/1000);if(!cd.firstChild){const L=BT.players.filter(p=>!p.wait),f=p=>`<span>${av(heroOf(p))}<b>${esc(p.name)}</b></span>`;cd.innerHTML=(BT.k===0?`<div class="vsi">${L.filter(p=>p.uid===BT.you).map(f).join('')}<i>against</i><div>${L.filter(p=>p.uid!==BT.you).map(f).join('')}</div></div>`:'')+'<strong></strong>'}
+    if(n!==BT.cd){BT.cd=n;cd.querySelector('strong').textContent=n;Arena.tick(false)}return}
+  if(vq.classList.contains('veil')){vq.classList.remove('veil');vq.classList.add('qin');cd.textContent='';Arena.tick(true)}
+  const left=Math.max(0,BT.dur-(now-BT.at)),bar=$('#vtb i');if(bar){bar.style.width=100*left/BT.dur+'%';bar.classList.toggle('low',left<5000);const n=Math.ceil(left/1000);if(left>0&&left<5000&&BT.my===undefined&&n!==BT.cd){BT.cd=n;Arena.tick(false)}}
   if(left<=0&&BT.my===undefined&&!BT.timed){BT.timed=true;reveal(null)}stat()}
 function rec(s,i,ok){const key=s.id+'.'+i,d=S.done[s.id]||(S.done[s.id]={a:0,c:0});d.a++;if(ok)d.c++;S.fa[key]=ok?1:0;S.tot.a++;if(ok)S.tot.c++;touch();S.day.q++;const ei=S.err.findIndex(e=>e.s+'.'+e.i==key);if(ok&&ei>=0)S.err.splice(ei,1);else if(!ok&&ei<0)S.err.push({s:s.id,i});save()}
 function pick(j){if(!BT||BT.my!==undefined||$('#vq').classList.contains('veil')||BT.timed)return;const me=BT.players.find(p=>p.uid===BT.you);if(me&&me.hp<=0)return;
@@ -169,13 +176,16 @@ function pick(j){if(!BT||BT.my!==undefined||$('#vq').classList.contains('veil')|
 function reveal(j){if(!$('#ops'))return;const it=BT.qs[BT.k],q=sub(it[0]).q[it[1]];
   $$('#ops .opt').forEach(b=>{const jj=+b.dataset.j;b.disabled=true;if(jj===0)b.classList.add('c');else if(jj===j)b.classList.add('w')});
   if(j===0)$('#vex').innerHTML='<div class="note good">'+ic('check')+'Correct</div>';
-  else popup({ok:false,title:j===null?'Time’s up':'Not quite',correct:q.o[0],why:Array.isArray(q.x)?q.x[0]:q.x,yours:j===null?'':q.o[j],yw:j===null?'':(Array.isArray(q.x)?q.x[j]:'')},null);
+  else{const at=BT.k,b0=BT;const show=()=>{if(V!=='battle'||BT!==b0||BT.k!==at||BT.nx&&BT.nx.at-Date.now()<900)return;popup({ok:false,title:j===null?'Time’s up':'Not quite',correct:q.o[0],why:Array.isArray(q.x)?q.x[0]:q.x,yours:j===null?'':q.o[j],yw:j===null?'':(Array.isArray(q.x)?q.x[j]:'')},null)};ST&&!RM()&&j!==null?setTimeout(show,450):show()}
   BT.lastStat='';stat()}
-function onEv(m){if(!BT)return;const P=u=>BT.players.find(p=>p.uid===u),a=P(m.uid);if(a)a.score=m.score;m.hits.forEach(h=>{const t=P(h.uid);if(t)t.hp=h.hp});BT.answered&&BT.answered.add(m.uid);if(V!=='battle')return;board();
-  const me=BT.you;if(ST&&ST.setRival){
-    if(m.uid===me&&m.ok&&m.hits.length){const tg=P(m.hits[0].uid);if(ST.rivalId!==heroOf(tg))ST.setRival(heroOf(tg));ST.attack(()=>ST.rivalHit());floatText('+'+m.pts,$('#st'))}
-    else if(m.ok&&m.uid!==me&&m.hits.some(h=>h.uid===me)){if(ST.rivalId!==heroOf(a))ST.setRival(heroOf(a));ST.rivalAttack(()=>{ST.hurt();SND.no();buzz(60)})}}
-  const mine=P(me);if(mine&&mine.hp<=0&&!BT.koSaid){BT.koSaid=1;toast('You were knocked out.','skull')}
+function onEv(m){if(!BT)return;const P=u=>BT.players.find(p=>p.uid===u),a=P(m.uid);if(a)a.score=m.score;m.hits.forEach(h=>{const t=P(h.uid);if(t)t.hp=h.hp});BT.answered&&BT.answered.add(m.uid);BT.mark&&BT.mark.set(m.uid,m.ok);const run=BT.run||(BT.run=new Map()),n=m.ok?(run.get(m.uid)||0)+1:0;run.set(m.uid,n);if(V!=='battle')return;board();
+  const me=BT.you,hitMe=m.hits.some(h=>h.uid===me),others=m.hits.filter(h=>h.uid!==me).map(h=>h.uid),down=m.hits.filter(h=>h.hp<=0);
+  const falls=()=>down.forEach(h=>{const p=P(h.uid);if(!p)return;if(h.uid===me){if(!BT.koSaid){BT.koSaid=1;Arena.call('Knocked out','Watch how it ends')}}else Arena.call('Knocked out',p.name)});
+  if(ST&&ST.setTeam){const label=n>=3?n+' in a row':m.pts>=140?'Fast hit':'';
+    if(m.uid===me){if(m.ok&&others.length){Arena.swing();ST.attack(()=>{ST.teamHit(others);Arena.land(!!label||down.length>0,undefined,down.length?'':label);falls()});floatText('+'+m.pts,$('#st'))}else if(!m.ok)ST.hurt()}
+    else if(m.ok)ST.teamAttack(m.uid,()=>{ST.teamHit(others);if(hitMe){ST.strike('onme');ST.hurt();Arena.hurt(n>=3);buzz(60)}else Arena.lock();if(n>=3)Arena.bubble(ST.figOf(m.uid),n+' in a row!');falls()});
+    else Arena.bubble(ST.figOf(m.uid),'Missed it',1500)}
+  else if(P(me)&&P(me).hp<=0&&!BT.koSaid){BT.koSaid=1;toast('You were knocked out.','skull')}
   const pe=document.querySelector(`.vp[data-u="${m.uid}"]`);if(pe&&m.ok){pe.classList.add('pop');setTimeout(()=>pe.classList.remove('pop'),600)}stat()}
 function finishBattle(){if(!BT)return;clearInterval(BT.tm);closePop();const r=BT.end,i=r.findIndex(x=>x.uid===BT.you),me=r[i]||{correct:0},win=!!me.win||(me.win===undefined&&i===0&&r.length>1);
   const xp=(BT.local?5:15)+(me.correct||0)*5+(win?(BT.local?10:30):0);BT.xp=xp;BT.win=win;BT.rank=i+1;gain(xp);touch();S.day.g++;if(win&&!BT.local)award('pvp');checkBadges();save();if(AU)push().catch(()=>{});go('vsres')}
@@ -185,12 +195,14 @@ VIEWS.vsres=function(){if(!BT||!BT.end)return go('vs');const r=BT.end,ws=r.filte
   <section class="sheetc">${r.map((x,i)=>`<div class="lbr ${x.uid===BT.you?'me':''} ${x.win?'top':''}"><span class="rk">${i+1}</span>${av(x.uid===BT.you?S.hero:x.hero)}<div class="nm"><b>${esc(x.name)}</b><small>${x.correct} correct, ${x.left?'left the battle':x.hp>0?x.hp+' health left':'knocked out'}</small></div><b class="sc">${x.score}</b></div>`).join('')}</section>
   <div id="ra" class="lact"></div><div id="rt"></div>
   <div class="row2">${BT.local?'':`<button class="btn ghost" id="rl">${ic('copy')}Invite link</button>`}<button class="btn ghost" id="lv">Leave room</button></div>`;
-  mount($('#st'),{mode:'hero',side:'side',hero:S.hero||'freud',bg:'room'});if(ST)setTimeout(()=>ST&&BT&&(BT.win?ST.cheer():ST.hurt()),400);if(BT.win){confetti(80);SND.win()}
+  /* the winner takes the stage */
+  const top=BT.win||!ws.length?{uid:BT.you}:ws[0];mount($('#st'),{mode:'hero',side:'side',hero:heroOf(top),bg:BT.place||'room'});if(ST)setTimeout(()=>ST&&BT&&ST.cheer(),400);Arena.cheerUp();if(BT.win){confetti(80);SND.win()}
   resParts();if($('#rl'))$('#rl').onclick=copyLink;$('#lv').onclick=()=>{leave();go('vs')}};
 /* ---- invite link landing: ask to sign in, then drop the player into the room ---- */
 VIEWS.invite=function(){const code=SS.get('rpsy_join')||'';
   $('#app').innerHTML=`<h1>You are invited to a battle</h1><p>Room ${esc(code)}. Sign in or create a free account and you will go straight into the room.</p>${card()}`;bind()};
 
+document.addEventListener('keydown',e=>{if(V!=='battle'||$('#pop')||$('#ask')||!'1234'.includes(e.key)||e.key.length!==1)return;const b=$$('#ops .opt')[+e.key-1];if(b&&!b.disabled)b.click()});
 /* ---- boot ---- */
 addEventListener('online',()=>{if(AU)push();wake()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(AU&&tq)push()}else wake()});

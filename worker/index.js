@@ -1,6 +1,6 @@
 /* RPsy online API: accounts, progress sync, leaderboard and live battles.
    Runs on Cloudflare Workers with D1 (data) and a Durable Object per battle room. Static files are served by the assets binding. */
-import '../room-core.js';
+import '../js/room-core.js';
 const RoomCore=globalThis.RoomCore;
 const enc=new TextEncoder();
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -88,7 +88,7 @@ export default {
   }
 };
 
-/* One Durable Object per battle room. The rules live in ../room-core.js. A room is reusable: after each battle the same players
+/* One Durable Object per battle room. The rules live in ../js/room-core.js. A room is reusable: after each battle the same players
    can start another, and the running tally is stored so an invite link keeps working for three days. */
 const IDLE=3*864e5;
 export class BattleRoom{

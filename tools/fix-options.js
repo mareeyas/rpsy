@@ -1,0 +1,9 @@
+const vm=require('vm'),fs=require('fs');const c={};vm.createContext(c);vm.runInContext(fs.readFileSync('data/data.js','utf8')+fs.readFileSync('data/book-data.js','utf8')+';this.D=D',c);
+const o={};let ar=0;process.chdir(__dirname+'/..');for(const f of['a','b'])for(const l of fs.readFileSync(`content/fixes-${f}.txt`,'utf8').trim().split('\n')){const p=l.split('|');const[s,i]=p[0].split('.');const q=c.D.find(x=>x.id===s).q[+i];if(Array.isArray(q.x))ar++;(o[s]=o[s]||{})[i]=p.slice(1).map(x=>x.replace(/'/g,'’'))}
+/* second pass (fixes-c): only the wrong choices change */
+{const D2=(()=>{const c={};vm.createContext(c);vm.runInContext(['data/data.js','data/book-data.js','data/learn-a.js','data/learn-b.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n')+';this.D=D',c);for(const s in o)for(const i in o[s])c.D.find(x=>x.id===s).q[i].o=o[s][i];return c.D})();for(const l of fs.readFileSync('content/fixes-c.txt','utf8').trim().split('\n')){const p=l.split('|'),[s,i]=p[0].split('.');const q=D2.find(x=>x.id===s).q[+i];if(p.length!==4||!q)throw l;(o[s]=o[s]||{})[i]=[q.o[0],...p.slice(1)]}}
+let out='/* Even answer lengths: the right choice used to be the longest one in most questions, which gave it away.\n   Keys are question numbers inside each subject. The old, fuller answer is kept and shown in the explanation. */\nconst OPTFIX={\n';for(const s in o){out+=s+':{\n';for(const i in o[s])out+=i+':'+JSON.stringify(o[s][i])+',\n';out+='},\n'}
+out+=`};
+for(const id in OPTFIX){const s=D.find(x=>x.id===id);for(const i in OPTFIX[id]){const x=s.q[i];if(!x)continue;const full=x.o[0],why=Array.isArray(x.x)?x.x[0]:(x.x||''),n=OPTFIX[id][i];
+  x.o=n;x.x=full!==n[0]&&!why.toLowerCase().includes(full.toLowerCase())?full.replace(/[.\\s]+$/,'')+'. '+why:why}}
+`;fs.writeFileSync('data/fix-options.js',out);console.log('array rationales',ar)
