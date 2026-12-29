@@ -1,6 +1,7 @@
 /* RPsy online API: accounts, progress sync, leaderboard and live battles.
    Runs on Cloudflare Workers with D1 (data) and a Durable Object per battle room. Static files are served by the assets binding. */
 import '../js/room-core.js';
+import{TABLES,CODE8,friends,member,answered}from'./friends.js';
 const RoomCore=globalThis.RoomCore;
 const enc=new TextEncoder();
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -15,7 +16,7 @@ const SCHEMA=[
  `CREATE TABLE IF NOT EXISTS sessions(th TEXT PRIMARY KEY,uid INTEGER NOT NULL,exp INTEGER NOT NULL)`,
  `CREATE TABLE IF NOT EXISTS progress(uid INTEGER PRIMARY KEY,data TEXT NOT NULL,upd INTEGER NOT NULL)`,
  `CREATE INDEX IF NOT EXISTS users_xp ON users(xp DESC)`,
- `CREATE INDEX IF NOT EXISTS users_wxp ON users(wk,wxp DESC)`];
+ `CREATE INDEX IF NOT EXISTS users_wxp ON users(wk,wxp DESC)`,...TABLES];
 let ready=null;
 const ensure=env=>ready||(ready=env.DB.batch(SCHEMA.map(s=>env.DB.prepare(s))).catch(e=>{ready=null;throw e}));
 
@@ -77,11 +78,13 @@ export default {
         await env.DB.batch([env.DB.prepare('INSERT INTO progress(uid,data,upd) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET data=excluded.data,upd=excluded.upd').bind(u.id,JSON.stringify(d),now),
           env.DB.prepare('UPDATE users SET xp=MAX(CASE WHEN ? THEN 0 ELSE xp END,?),streak=?,hero=?,wk=?,wxp=?,seen=? WHERE id=?').bind(reset?1:0,xp,streak,hero,wk,reset?0:wxp,now,u.id)]);
         return json({ok:true,upd:now})}
+      if(p.startsWith('/api/friends')){const r=await friends(env,u,p,req.method,()=>body(req,2000));if(r)return r.error?fail(r.error):json(r)}
       if(p==='/api/battle/create'&&req.method==='POST'){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(5));return json({code:[...r].map(x=>A[x%A.length]).join('')})}
       if(p==='/api/battle/ws'){
         if(req.headers.get('upgrade')!=='websocket')return fail('Expected websocket',426);
-        const code=(url.searchParams.get('code')||'').toUpperCase();if(!/^[A-Z0-9]{5}$/.test(code))return fail('Bad room code');
-        const h=new Headers(req.headers);h.set('x-uid',String(u.id));h.set('x-name',u.username);h.set('x-hero',u.hero||'');
+        const code=(url.searchParams.get('code')||'').toUpperCase();const own=CODE8.test(code);if(!own&&!/^[A-Z0-9]{5}$/.test(code))return fail('Bad room code');
+        if(own){if(!await member(env,u.id,code)){const[c,s]=Object.values(new WebSocketPair());s.accept();s.send(JSON.stringify({t:'err',m:'This room is closed.'}));s.close(1000,'closed');return new Response(null,{status:101,webSocket:c})}await answered(env,u.id,code)}
+        const h=new Headers(req.headers);h.set('x-keep',own?'1':'');h.set('x-uid',String(u.id));h.set('x-name',u.username);h.set('x-hero',u.hero||'');
         return env.ROOM.get(env.ROOM.idFromName(code)).fetch(new Request(req.url,{headers:h,method:'GET'}))}
       return fail('Not found',404);
     }catch(e){return fail('Server error: '+(e&&e.message||e),500)}
@@ -89,18 +92,23 @@ export default {
 };
 
 /* One Durable Object per battle room. The rules live in ../js/room-core.js. A room is reusable: after each battle the same players
-   can start another, and the running tally is stored so an invite link keeps working for three days. */
+   can start another, and the running tally is stored so an invite link keeps working for three days.
+   The rooms of friends and groups (x-keep) have no time limit: they end when the friendship or the group ends. */
 const IDLE=3*864e5;
 export class BattleRoom{
   constructor(state,env){this.st=state;this.env=env;this.loaded=null;
     this.core=new RoomCore({onChange:()=>this.persist(),onEnd:r=>this.record(r)})}
-  load(){return this.loaded||(this.loaded=this.st.storage.get('t').then(t=>this.core.load(t)).catch(()=>{}))}
-  persist(){Promise.all([this.st.storage.put('t',this.core.saved()),this.st.storage.setAlarm(Date.now()+IDLE)]).catch(()=>{})}
-  async alarm(){if(this.core.list().some(p=>p.conn))return this.st.storage.setAlarm(Date.now()+864e5);await this.st.storage.deleteAll();this.core.stop();this.core=new RoomCore({onChange:()=>this.persist(),onEnd:r=>this.record(r)})}
+  load(){return this.loaded||(this.loaded=this.st.storage.get(['t','keep']).then(m=>{this.keep=!!m.get('keep');this.core.load(m.get('t'))}).catch(()=>{}))}
+  persist(){Promise.all([this.st.storage.put('t',this.core.saved()),this.keep?0:this.st.storage.setAlarm(Date.now()+IDLE)]).catch(()=>{})}
+  async alarm(){if(this.keep||await this.st.storage.get('keep'))return;if(this.core.list().some(p=>p.conn))return this.st.storage.setAlarm(Date.now()+864e5);await this.wipe()}
+  async wipe(){this.core.stop();this.core=new RoomCore({onChange:()=>this.persist(),onEnd:r=>this.record(r)});this.keep=false;await this.st.storage.deleteAll()}
+  /* only the worker itself can ask for this: people always arrive with an upgrade request */
+  async close(){await this.load();for(const p of this.core.list())if(p.conn){this.core.send(p,{t:'err',m:'This room is closed.'});try{p.conn.close('closed')}catch(e){}p.conn=null}await this.wipe();return new Response('ok')}
   async record(r){if(r.length<2)return;try{await this.env.DB.batch(r.map(x=>this.env.DB.prepare('UPDATE users SET battles=battles+1,wins=wins+? WHERE id=?').bind(x.win?1:0,x.uid)))}catch(e){}}
   async fetch(req){
+    if(new URL(req.url).hostname==='room')return this.close();
     if(req.headers.get('upgrade')!=='websocket')return new Response('Expected websocket',{status:426});
-    await this.load();
+    await this.load();if(req.headers.get('x-keep')==='1'&&!this.keep){this.keep=true;await this.st.storage.put('keep',1)}
     const uid=+req.headers.get('x-uid'),name=req.headers.get('x-name'),hero=req.headers.get('x-hero')||'';
     const pair=new WebSocketPair(),[client,ws]=Object.values(pair);ws.accept();
     const conn={send:m=>ws.send(JSON.stringify(m)),close:why=>ws.close(1000,why)};

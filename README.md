@@ -14,7 +14,8 @@ Study game for the Philippine psychologist (RPsy) board exam: 779 questions, 31 
 | `js/arena.js` | Battle atmosphere: weather, camera, timed strikes, energy gauge, hits and what monsters say |
 | `js/home.js`, `js/learn.js`, `js/play.js`, `js/profile.js` | One file for each group of screens |
 | `js/story.js`, `js/journey.js` | The words of the story, and the road: parts, bosses, returning questions, who joins when |
-| `js/online.js` | Accounts and battles with friends |
+| `js/online.js`, `js/friends.js` | Accounts and battles; friends, groups and invitations |
+| `js/friends-demo.js` | Sample friends for the preview page only; not deployed |
 | `js/room-core.js` | Battle rules, shared by the server and practice matches |
 | `css/app.css` | All styles |
 | `art/` | Pictures, rebuilt with `tools/art/build.sh` |
