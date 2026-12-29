@@ -9,3 +9,7 @@ node_modules/
 package.json
 package-lock.json
 README.md
+tools/
+content/
+tests/
+preview.html
