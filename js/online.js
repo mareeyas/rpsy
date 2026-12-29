@@ -46,7 +46,7 @@ async function push1(tries=0){if(!AU)return;clearTimeout(tq);tq=0;tq0=0;const d=
     if(e.status===401){setAuth(null);st='out';toast('You were signed out. Sign in again to keep syncing.','cloud')}else st='err'}paint()}
 function queue(){if(!AU)return;const n=Date.now();if(!tq0)tq0=n;clearTimeout(tq);tq=setTimeout(push,n-tq0>20000?0:4000)}
 function paint(){const e=$('#syncst');if(e)e.textContent=({sync:'Syncing…',ok:'Synced '+(lastSync?new Date(lastSync).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''),err:'Offline. Will sync when you are back online.',idle:'Signed in',out:''})[st]||''}
-async function signin(mode,name,pw){const r=await api('/api/'+mode,{method:'POST',body:JSON.stringify({username:name,password:pw})});setAuth({token:r.token,user:r.user});await pull();
+async function signin(mode,name,pw){const r=await api('/api/'+mode,{method:'POST',body:JSON.stringify({username:name,password:pw})});setAuth({token:r.token,user:r.user});await pull();if(window.FR)FR.signed();
   toast('Welcome, '+r.user.name+'. Your progress is synced.','cloud');SND.up();const pj=SS.get('rpsy_join');if(pj){SS.del('rpsy_join');join(pj)}else if(V==='me'||V==='invite')go(V==='me'?'me':'home');else if(!document.body.classList.contains('inq'))render()}
 
 /* ---- account card (Me tab) ---- */
@@ -59,7 +59,7 @@ function bind(){paint();const e=$('#ae');
   const go1=mode=>async()=>{const n=$('#au').value,p=$('#ap').value;e.textContent='';$$('#ain,#aup').forEach(b=>b.disabled=true);try{await signin(mode,n,p)}catch(x){e.textContent=x.message;$$('#ain,#aup').forEach(b=>b.disabled=false)}};
   if($('#ain')){$('#ain').onclick=go1('login');$('#aup').onclick=go1('register');$('#ap').onkeydown=ev=>{if(ev.key==='Enter')go1('login')()}}
   if($('#asy'))$('#asy').onclick=async()=>{try{await pull();toast('Synced','cloud');render()}catch(x){toast(x.message,'warn')}};
-  if($('#aout'))$('#aout').onclick=async()=>{try{await api('/api/logout',{method:'POST'})}catch(x){}setAuth(null);st='out';leave();toast('Signed out. Your progress stays on this device.','check');render()}}
+  if($('#aout'))$('#aout').onclick=async()=>{try{await api('/api/logout',{method:'POST'})}catch(x){}setAuth(null);st='out';leave();if(window.FR)FR.clear();toast('Signed out. Your progress stays on this device.','check');render()}}
 
 /* ---- leaderboard ---- */
 let RS='all';
@@ -80,8 +80,10 @@ const heroOf=p=>p?(p.uid===BT.you?S.hero:p.hero)||'freud':'freud';
 const link=code=>location.origin+location.pathname+'?battle='+code;
 const bankOf=()=>Object.fromEntries(subs().map(s=>[s.id,s.q.length]));
 const fresh=code=>({code,players:[],host:0,you:0,status:'conn',qs:null,k:-1,off:null,n:8,tally:[],rounds:0,answered:new Set(),tries:0,bank:null});
+/* 8 characters: the permanent room of a friend or a group. Only its members can come in, so there is no link to share */
+const own=()=>!!BT&&BT.code.length===8;
 async function create(){try{push();const r=await api('/api/battle/create',{method:'POST'});join(r.code)}catch(e){toast(e.message,'warn')}}
-function join(code){code=String(code||'').toUpperCase().trim();if(!AU)return toast('Sign in first to battle friends.','lock');if(!/^[A-Z0-9]{5}$/.test(code))return toast('Enter the 5-character room code.','warn');
+function join(code){code=String(code||'').toUpperCase().trim();if(!AU)return toast('Sign in first to battle friends.','lock');if(!/^([A-Z0-9]{5}|[A-Z0-9]{8})$/.test(code))return toast('Enter the 5-character room code.','warn');
   if(!S.hero){S.hero='freud';save()}
   leave();BT=fresh(code);SS.set('rpsy_room',code);connect();go('lobby')}
 /* opens the socket for the current room; used for the first join and for every reconnect */
@@ -98,10 +100,10 @@ function wake(){if(BT&&!BT.local&&BT.dropped&&!BT.conn){BT.tries=0;connect()}}
 function leave(){SS.del('rpsy_room');const b=BT;if(!b)return;clearInterval(b.tm);clearInterval(b.hb);clearTimeout(b.rt);if(b.local){b.local.end()}else{const w=b.ws;b.ws=null;if(w){try{w.readyState===1&&w.send('{"t":"leave"}')}catch(e){}try{w.close()}catch(e){}}}BT=null}
 /* a full battle on this device against computer players, using the same room rules as the server */
 const SAYS=['Good luck','Nice one','Too easy','That was close','Wait, what?','Rematch?'];
-function practice(n){leave();if(!S.hero){S.hero='freud';save()}const b=BT=fresh('');const ts=new Set(),after=(f,ms)=>{const t=setTimeout(()=>{ts.delete(t);if(BT===b)f()},ms);ts.add(t);return t},room=new RoomCore({after,cancel:t=>clearTimeout(t)});
+function practice(n,who,title){leave();if(!S.hero){S.hero='freud';save()}const b=BT=fresh('');b.title=title;const ts=new Set(),after=(f,ms)=>{const t=setTimeout(()=>{ts.delete(t);if(BT===b)f()},ms);ts.add(t);return t},room=new RoomCore({after,cancel:t=>clearTimeout(t)});
   const me={send:m=>{const c=JSON.parse(JSON.stringify(m));after(()=>onMsg(c),0)},close(){}};b.local={room,me,end(){room.stop();ts.forEach(clearTimeout);ts.clear()}};
   room.join(1,(user()&&user().name)||'You',S.hero,me);room.message(1,me,{t:'hi',bank:bankOf()});
-  shuf(R3.ROSTER.filter(x=>x.id!==S.hero)).slice(0,n).forEach((h,i)=>{const uid=10+i,skill=.45+Math.random()*.3,c={close(){},send:m=>{if(m.t==='ev'&&m.uid===uid&&Math.random()<.22)after(()=>room.message(uid,c,{t:'say',i:m.ok?(Math.random()<.5?2:3):4}),700);if(m.t==='ev'&&m.uid===uid&&m.en>=3)after(()=>room.message(uid,c,{t:'burst'}),4200+Math.random()*2500);if(m.t==='q')after(()=>room.message(uid,c,{t:'ans',k:m.k,ok:Math.random()<skill,ms:20000}),Math.max(0,m.at-Date.now())+2500+Math.random()*6000)}};room.join(uid,h.n.split(' ').at(-1)+' bot',h.id,c);room.message(uid,c,{t:'hi',bank:bankOf()})});
+  (who?who.map(w=>({...R3.byId[w.hero||'freud'],as:w.name})):shuf(R3.ROSTER.filter(x=>x.id!==S.hero)).slice(0,n)).forEach((h,i)=>{const uid=10+i,skill=.45+Math.random()*.3,c={close(){},send:m=>{if(m.t==='ev'&&m.uid===uid&&Math.random()<.22)after(()=>room.message(uid,c,{t:'say',i:m.ok?(Math.random()<.5?2:3):4}),700);if(m.t==='ev'&&m.uid===uid&&m.en>=3)after(()=>room.message(uid,c,{t:'burst'}),4200+Math.random()*2500);if(m.t==='q')after(()=>room.message(uid,c,{t:'ans',k:m.k,ok:Math.random()<skill,ms:20000}),Math.max(0,m.at-Date.now())+2500+Math.random()*6000)}};room.join(uid,h.as||h.n.split(' ').at(-1)+' bot',h.id,c);room.message(uid,c,{t:'hi',bank:bankOf()})});
   go('lobby')}
 function onMsg(m){if(!BT)return;if(m.sn){const o=Date.now()-m.sn;if(BT.off===null||o<BT.off)BT.off=o}
   if(m.t==='hello'){BT.you=m.you;BT.tries=0;const was=BT.dropped;BT.dropped=0;if(was){toast('You are connected again.','check');netView()}}
@@ -126,19 +128,15 @@ function actions(){const host=BT.host===BT.you&&BT.you,few=BT.players.filter(p=>
   if(BT.room==='play')return `<p class="center">A battle is going on. You will play in the next one.</p>`;
   return host?`<label class="qsel">Questions <select id="lq" class="inp">${[5,8,12].map(n=>`<option ${n==BT.n?'selected':''}>${n}</option>`).join('')}</select></label><button class="btn acc wide" id="lst" ${few?'disabled':''}>${few?'Waiting for another player':BT.rounds?'Start the next battle':'Start the battle'}</button>`:`<p class="center">${esc((BT.players.find(p=>p.uid===BT.host)||{name:'The host'}).name)} will start ${BT.rounds?'the next battle':'the battle'}.</p>`}
 function bindActions(){const rj=$('#lrj');if(rj)rj.onclick=()=>{BT.tries=0;BT.dropped=1;connect();netView()};if($('#lq'))$('#lq').onchange=e=>BT.n=+e.target.value;const s=$('#lst');if(s)s.onclick=()=>{s.disabled=true;startBattle();setTimeout(()=>{if(s.isConnected)s.disabled=false},1500)}}
-VIEWS.vs=function(){
-  $('#app').innerHTML=`<h1>Battle Friends</h1><p>Everyone gets the same question at the same time. A correct answer hits the other players, and faster answers score more. Stay in the room to play again. The room counts who wins the most.</p>
-  ${AU?`<section class="sheetc"><h2>Start a room</h2><button class="btn acc wide" id="vc">Create a room</button></section><section class="sheetc"><h2>Join a room</h2><label for="vj">Room code</label><input class="inp codein" id="vj" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="btn pri wide" id="vjb">Join</button></section>`:PREVIEW?'':`<section class="sheetc"><h2>Play with friends</h2><p class="mu">You need a free account so the room knows who is who.</p><button class="btn pri" data-v="me">Sign in or create account</button></section>`}
-  <section class="sheetc"><h2>Practice match</h2><p class="mu">${PREVIEW?'Live rooms work on the main website. Here you can play the same battle against computer players.':'No friends online? Play the same battle against computer players.'}</p><div class="chipsrow">${[1,2,3].map(n=>`<button class="btn ghost" data-bot="${n}">${n} opponent${n>1?'s':''}</button>`).join('')}</div></section>`;
-  $$('[data-bot]').forEach(b=>b.onclick=()=>practice(+b.dataset.bot));
-  if(AU){$('#vc').onclick=()=>{$('#vc').disabled=true;create().finally(()=>{const b=$('#vc');if(b)b.disabled=false})};$('#vjb').onclick=()=>join($('#vj').value);$('#vj').onkeydown=e=>{if(e.key==='Enter')join($('#vj').value)}}};
 function copyLink(){const l=link(BT.code);navigator.clipboard?navigator.clipboard.writeText(l).then(()=>toast('Invite link copied','copy')).catch(()=>toast('Code: '+BT.code,'copy')):toast('Code: '+BT.code,'copy')}
 function shareLink(){const l=link(BT.code);if(navigator.share)navigator.share({title:'RPsy battle',text:'Join my RPsy battle! Room '+BT.code,url:l}).catch(()=>{});else copyLink()}
 function lobby(){if(!BT)return go('vs');
-  if(V!=='lobby'||!$('#lp')){$('#app').innerHTML=`<div class="fit lobfit"><div class="lobt"><button class="btn link" id="lx">${ic('back')}Leave room</button></div>${BT.local?'<h1>Practice match</h1>':`<section class="rmc"><small>Room code</small><div class="rcode" id="rcode">${esc(BT.code)}</div><div class="row2"><button class="btn ghost" id="lcp">${ic('copy')}Copy link</button><button class="btn ghost" id="lsh">${ic('share')}Share</button></div></section>`}<div class="lob" id="lp"></div><div id="lt"></div><div id="la" class="lact"></div></div>`;
-    $('#lx').onclick=()=>{leave();go('vs')};if(!BT.local){$('#lcp').onclick=copyLink;$('#lsh').onclick=shareLink}}
+  if(V!=='lobby'||!$('#lp')){$('#app').innerHTML=`<div class="fit lobfit"><div class="lobt"><button class="btn link" id="lx">${ic('back')}Leave room</button></div>${BT.local?`<h1>${esc(BT.title||'Practice match')}</h1>`:own()?`<section class="rmc own"><h1 id="rnm"></h1><p class="mu">This room and its score are always here for you.</p><button class="btn ghost" id="cag">Invite again</button></section>`:`<section class="rmc"><small>Room code</small><div class="rcode" id="rcode">${esc(BT.code)}</div><div class="row2"><button class="btn ghost" id="lcp">${ic('copy')}Copy link</button><button class="btn ghost" id="lsh">${ic('share')}Share</button></div></section>`}<div class="lob" id="lp"></div><div id="lt"></div><div id="la" class="lact"></div></div>`;
+    $('#lx').onclick=()=>{leave();go('vs')};if($('#lcp')){$('#lcp').onclick=copyLink;$('#lsh').onclick=shareLink}
+    if($('#cag'))$('#cag').onclick=()=>{const r=FR.roomOf(BT.code),b=$('#cag');if(!r)return;FR.again(r.group?{group:r.group}:{id:r.id});b.disabled=true;setTimeout(()=>{if(b.isConnected)b.disabled=false},8000)}}
+  const rm=own()&&window.FR&&FR.roomOf(BT.code);if($('#rnm')){$('#rnm').textContent=rm?rm.group?rm.name:'You and '+rm.name:'Your room';$('#cag').hidden=!rm||BT.players.filter(p=>p.on).length>=rm.size}
   const old=BT.players.filter(p=>p.on).length&&BT.bank&&Object.entries(bankOf()).some(([id,n])=>(BT.bank[id]||0)<n);
-  $('#lp').innerHTML=BT.players.length?BT.players.map(p=>`<div class="lp ${p.on?'':'off'} ${p.uid===BT.you?'me':''}">${av(heroOf(p))}<b>${esc(p.name)}</b><small>${!p.on?'Away':p.uid===BT.host?'Host':p.wait?'Plays next':'Ready'}${p.uid===BT.you?', you':''}</small></div>`).join('')+(BT.local?'':Array.from({length:Math.max(0,4-BT.players.length)},()=>'<div class="lp empty"><i></i><small>Open seat</small></div>').join(''))+(old&&!BT.local?'<p class="mu lnote">Someone has an older version of the app, so only questions that everyone has will be used.</p>':''):'<p class="center">Opening the room…</p>';
+  $('#lp').innerHTML=BT.players.length?BT.players.map(p=>`<div class="lp ${p.on?'':'off'} ${p.uid===BT.you?'me':''}">${av(heroOf(p))}<b>${esc(p.name)}</b><small>${!p.on?'Away':p.uid===BT.host?'Host':p.wait?'Plays next':'Ready'}${p.uid===BT.you?', you':''}</small></div>`).join('')+(BT.local?'':Array.from({length:Math.max(0,(rm?rm.size:4)-BT.players.length)},()=>'<div class="lp empty"><i></i><small>Open seat</small></div>').join(''))+(old&&!BT.local?'<p class="mu lnote">Someone has an older version of the app, so only questions that everyone has will be used.</p>':''):'<p class="center">Opening the room…</p>';
   $('#lt').innerHTML=tallyHtml();const sel=document.activeElement&&document.activeElement.id==='lq';if(!sel||BT.dropped||BT.room==='play'){$('#la').innerHTML=actions();bindActions()}else{const b=$('#lst'),few=BT.players.filter(p=>p.on).length<2;if(b){b.disabled=few;b.textContent=few?'Waiting for another player':BT.rounds?'Start the next battle':'Start the battle'}}}
 VIEWS.lobby=lobby;
 VIEWS.battle=function(){if(!BT)return go('vs');
@@ -202,13 +200,13 @@ VIEWS.vsres=function(){if(!BT||!BT.end)return go('vs');const r=BT.end,ws=r.filte
   $('#app').innerHTML=`<div class="stage win" id="st"><div class="lead"><h1>${tie&&BT.win?'It is a tie':BT.win?'You won':esc(names(ws.map(x=>x.name))||'No one')+' won'}</h1><p>You placed ${BT.rank} of ${r.length}. ${BT.xp} XP earned.</p></div></div>
   <section class="sheetc">${r.map((x,i)=>`<div class="lbr ${x.uid===BT.you?'me':''} ${x.win?'top':''}"><span class="rk">${i+1}</span>${av(x.uid===BT.you?S.hero:x.hero)}<div class="nm"><b>${esc(x.name)}</b><small>${x.correct} correct, ${x.left?'left the battle':x.hp>0?x.hp+' health left':'knocked out'}</small></div><b class="sc">${x.score}</b></div>`).join('')}</section>
   <div id="ra" class="lact"></div><div id="rt"></div>
-  <div class="row2">${BT.local?'':`<button class="btn ghost" id="rl">${ic('copy')}Invite link</button>`}<button class="btn ghost" id="lv">Leave room</button></div>`;
+  <div class="row2">${BT.local||own()?'':`<button class="btn ghost" id="rl">${ic('copy')}Invite link</button>`}<button class="btn ghost" id="lv">Leave room</button></div>`;
   /* the winner takes the stage */
   const top=BT.win||!ws.length?{uid:BT.you}:ws[0];mount($('#st'),{mode:'hero',side:'side',hero:heroOf(top),bg:BT.place||'room'});if(ST)setTimeout(()=>ST&&BT&&ST.cheer(),400);Arena.cheerUp();if(BT.win){confetti(80);SND.win()}
   resParts();if($('#rl'))$('#rl').onclick=copyLink;$('#lv').onclick=()=>{leave();go('vs')}};
 /* ---- invite link landing: ask to sign in, then drop the player into the room ---- */
-VIEWS.invite=function(){const code=SS.get('rpsy_join')||'';
-  $('#app').innerHTML=`<h1>You are invited to a battle</h1><p>Room ${esc(code)}. Sign in or create a free account and you will go straight into the room.</p>${card()}`;bind()};
+VIEWS.invite=function(){const code=SS.get('rpsy_join')||'',f=!code&&window.FR&&FR.pend();
+  $('#app').innerHTML=f?`<h1>${esc(f)} wants to be your friend on RPsy</h1><p>Sign in or create a free account, then send your friend request.</p>${card()}`:`<h1>You are invited to a battle</h1><p>Room ${esc(code)}. Sign in or create a free account and you will go straight into the room.</p>${card()}`;bind()};
 
 document.addEventListener('keydown',e=>{if(V!=='battle'||$('#pop')||$('#ask')||!'1234'.includes(e.key)||e.key.length!==1)return;const b=$$('#ops .opt')[+e.key-1];if(b&&!b.disabled)b.click()});
 /* ---- boot ---- */
@@ -219,5 +217,5 @@ function boot(){const q=new URLSearchParams(location.search).get('battle'),code=
   if(code&&!AU){SS.set('rpsy_join',code);go('invite')}
   if(AU)pull().then(()=>{if(['home','me','map','rank','study','today'].includes(V))render()}).catch(e=>{if(e.status===401){setAuth(null);st='out';if(code){SS.set('rpsy_join',code);go('invite')}}else st='err'}).finally(()=>{if(code&&AU){SS.del('rpsy_join');join(code)}})}
 boot();
-return{user,card,bind,queue,push,pull,merge,join,bt:()=>BT,practice,_cut:()=>{if(BT&&BT.ws)BT.ws.close()}};
+return{api,create,lobby,user,card,bind,queue,push,pull,merge,join,bt:()=>BT,practice,_cut:()=>{if(BT&&BT.ws)BT.ws.close()}};
 })();

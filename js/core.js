@@ -71,18 +71,18 @@ function closeAsk(){const m=$('#ask');if(m)m.remove()}
 /* ---------- navigation / chrome ---------- */
 let V='home',A=null,TM=0;
 const VIEWS={};
-function go(v,a){closeMenu();closePop();closeAsk();killStage();if(v!=='cards'&&window.CARDCTX){window.CARDCTX=null;FREE=null}clearInterval(TM);V=v;A=a;render();scrollTo(0,0);if(HB.length||HT.length)setTimeout(flushNews,600)}
+function go(v,a){closeMenu();closePop();closeAsk();killStage();if(v!=='cards'&&window.CARDCTX){window.CARDCTX=null;FREE=null}clearInterval(TM);V=v;A=a;render();scrollTo(0,0);if(HB.length||HT.length)setTimeout(flushNews,600);if(window.FR)setTimeout(FR.flush,900)}
 function render(){touch();applySet();chrome();save();document.body.classList.toggle('inq',V==='quiz'||V==='battle'||V==='lobby'||V==='scene');document.body.dataset.view=V;VIEWS[V]()}
 function applySet(){const h=document.documentElement;if(S.set.theme==='auto')h.removeAttribute('data-theme');else h.setAttribute('data-theme',S.set.theme);h.style.setProperty('--fz',S.set.fz);h.classList.toggle('rm',!!S.set.mo)}
 function chrome(){const L=lvl(),b=40*(L-1)**2,n=40*L*L;
   if(!S.hero&&V==='hero')return void($('#hd').innerHTML='<b class="logo">RPsy</b>');
-  $('#hd').innerHTML=`<button class="ib mn" id="mn" aria-label="Menu" aria-haspopup="dialog">${ic('menu')}</button>${V==='home'?'<b class="logo">RPsy</b>':`<button class="logo rd" data-v="home">${ic('back')}<b>Back to the road</b></button>`}<div class="chips"><span class="chip" title="Day streak">${ic('flame')}${S.streak}<em>${S.streak==1?'day':'days'}</em></span><span class="chip lvc" title="${rank()}">Level ${L}<i style="--p:${pc(S.xp-b,n-b)}%"></i></span></div>`;$('#mn').onclick=openMenu}
+  $('#hd').innerHTML=`<button class="ib mn" id="mn" aria-label="Menu" aria-haspopup="dialog">${ic('menu')}</button>${V==='home'?'<b class="logo">RPsy</b>':`<button class="logo rd" data-v="home">${ic('back')}<b>Back to the road</b></button>`}<div class="chips"><span class="chip" title="Day streak">${ic('flame')}${S.streak}<em>${S.streak==1?'day':'days'}</em></span><span class="chip lvc" title="${rank()}">Level ${L}<i style="--p:${pc(S.xp-b,n-b)}%"></i></span></div>`;$('#mn').onclick=openMenu;if(window.FR)FR.badge()}
 
 /* ---------- the menu: everything that is not the story lives here ---------- */
 const MENU=()=>{const due=S.tot.f||S.les?dueCards().filter(c=>c.seen).length:0;return[
  ['Story',[['home','map','The road','Go on with the story'],['map','lamp','All chapters',JN.lamps()+' of 7 lamps lit']]],
  ['Study',[['study','book','Subjects and lessons'],['cards','cards','Flashcards',due?due+' to review today':''],['find','search','Search']]],
- ['Side quests',[['today','sun','Today','Daily challenge and missions'],['play','sword','Practice','Exams, speed rounds, weak spots'],['vs','friends','Battle friends'],['rank','rank','Leaderboard']]],
+ ['Side quests',[['today','sun','Today','Daily challenge and missions'],['play','sword','Practice','Exams, speed rounds, weak spots'],['vs','friends','Friends',window.FR&&FR.news()?FR.news()+' new':'Battle with one tap'],['rank','rank','Leaderboard']]],
  ['You',[['hero','me','Your psychologists',unlockedHeroes().length+' of '+R3.ROSTER.length+' with you'],['me','chart','Progress and settings',window.OL&&OL.user()?'':'Sign in to keep your progress']]]]};
 function openMenu(){const m=$('#menu'),cur=({sub:'study',lesson:'study',chapter:'map',res:'home',vsres:'vs',invite:'vs'})[V]||V;SND.tap();
   m.innerHTML=`<div class="drawer" role="dialog" aria-modal="true" aria-label="Menu"><div class="dtop"><b>Menu</b><button class="ib" id="mx" aria-label="Close menu">${ic('close')}</button></div>${MENU().map(g=>`<h2>${g[0]}</h2>${g[1].map(x=>`<button class="mi ${cur===x[0]?'on':''}" data-v="${x[0]}" ${cur===x[0]?'aria-current="page"':''}>${ic(x[1])}<span><b>${x[2]}</b>${x[3]?`<small>${esc(x[3])}</small>`:''}</span></button>`).join('')}`).join('')}</div>`;
